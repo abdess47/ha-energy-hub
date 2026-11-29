@@ -111,6 +111,11 @@ class History:
     days: dict[str, dict[str, Any]] = field(default_factory=dict)
     bins: dict[str, dict[str, list[float]]] = field(default_factory=dict)
     unit_bins: dict[str, dict[str, dict[str, float]]] = field(default_factory=dict)
+    # Per "energy left" entity, the SoC and value ranges seen: [soc min, soc max, value min, value max] (#36).
+    energy_left: dict[str, list[float]] = field(default_factory=dict)
+    # Per "energy left" entity, what it turned out to be ("remaining" or "capacity"): decided once, then kept, so
+    # that a stray reading (a BMS reconnecting) cannot widen the ranges and turn a capacity into an energy left.
+    energy_left_kinds: dict[str, str] = field(default_factory=dict)
     _open: dict[str, Any] | None = None
     _last: Reading | None = None
     # Results computed from the history and kept until it changes (not stored).
@@ -118,7 +123,14 @@ class History:
 
     # ---- persistence
     def to_json(self) -> dict[str, Any]:
-        return {"buckets": self.buckets, "days": self.days, "bins": self.bins, "unit_bins": self.unit_bins}
+        return {
+            "buckets": self.buckets,
+            "days": self.days,
+            "bins": self.bins,
+            "unit_bins": self.unit_bins,
+            "energy_left": self.energy_left,
+            "energy_left_kinds": self.energy_left_kinds,
+        }
 
     @classmethod
     def from_json(cls, data: dict[str, Any] | None) -> History:
@@ -129,7 +141,20 @@ class History:
             days=data.get("days", {}),
             bins=data.get("bins", {}),
             unit_bins=data.get("unit_bins", {}),
+            energy_left=data.get("energy_left", {}),
+            energy_left_kinds=data.get("energy_left_kinds", {}),
         )
+
+    def observe_energy_left(self, entity: str, soc: float | None, value: float | None) -> list[float] | None:
+        """Widen the SoC and value ranges seen for an "energy left" entity; returns them."""
+        seen = self.energy_left.get(entity)
+        if soc is None or value is None or not 0 <= soc <= 100 or value <= 0:
+            return seen
+        if seen is None:
+            seen = self.energy_left[entity] = [soc, soc, value, value]
+        else:
+            seen[:] = [min(seen[0], soc), max(seen[1], soc), min(seen[2], value), max(seen[3], value)]
+        return seen
 
     # ---- feeding
     def day(self, when: date) -> dict[str, Any]:

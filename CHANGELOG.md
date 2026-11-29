@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.12.1 - 2026-11-29
+
+### Fixes
+- Battery capacity: a reading found as the energy left (FoxESS Modbus `bms_kwh_remaining`) is checked against the charge before use. On some models it is the battery's size — 10.7 kWh at 18 %, which read as the energy left gave 59.6 kWh. A reading that stays put while the charge moves by 10 points or more is now taken as the capacity, one that follows the charge as the energy left, and nothing is shown until the charge has moved enough to tell; what is learnt is kept across restarts, and once decided a stray reading (a BMS reconnecting) no longer changes it. A battery whose reading is the energy left (#34) shows no capacity for the first hours after the update, until its charge has moved by 10 points. Declared in YAML as `remaining_energy:`, it is trusted as the energy left at once; the YAML export of the Settings tab writes it as `capacity:` once it turned out to be the size, and leaves it out while not judged yet (#36).
+- An MPPT input with nothing wired to it is left out as soon as it reads near 0 V while another string is lit, instead of waiting for 1 kWh of history, if it never produced (a string that did and reads 0 V now is a fault and stays shown): the FoxESS PV2 still showed as *String 2 · −67 %* the day after 1.12.0 (#36).
+
 ## 1.12.0 - 2026-11-29
 
 ### Features

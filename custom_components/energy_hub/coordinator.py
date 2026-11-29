@@ -18,6 +18,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
 
 from . import demo
+from .analytics.battery import energy_left_kind
 from .analytics.clearsky import CONDITION_CLOUDS, Plane, clearsky_power, cloud_factor, measured_factor
 from .analytics.tariffs import normalize_color
 from .config import MULTI_ROLES, HubConfig
@@ -34,7 +35,16 @@ from .const import (
 )
 from .engine import build_snapshot, estimate_kwp
 from .history import BatteryReading, ConsumerReading, History, Reading
-from .sources import PROFILES_DIR, Installation, discover, drop_unused_units, load_profiles, role_entities
+from .sources import (
+    PROFILES_DIR,
+    BatterySource,
+    Installation,
+    discover,
+    drop_unused_units,
+    load_profiles,
+    role_entities,
+    unwired_strings,
+)
 from .views import contract_offer
 
 _LOGGER = logging.getLogger(__name__)
@@ -169,10 +179,33 @@ class EnergyHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             _LOGGER.debug("Energy preferences not available: %s", err)
         inst = discover(self.hass, self.cfg, prefs, self.profiles)
         producing = {u.name for u in (*inst.strings, *inst.units) if (self._unit_kw(u) or 0.0) > 0.0}
-        if dropped := drop_unused_units(inst, self.history.days, producing):
+        voltages = {
+            u.name: v for u in inst.strings if u.voltage and (v := _number(self.hass.states.get(u.voltage))) is not None
+        }
+        if dropped := drop_unused_units(inst, self.history.days, producing, unwired_strings(voltages)):
             _LOGGER.debug("Energy Hub: inputs that never produced left out: %s", dropped)
         self.installation = inst
         self._discovered_at = time.monotonic()
+
+    def _capacity_from_energy_left(self, b: BatterySource, value: float | None, soc: float | None) -> float | None:
+        """The capacity from a reading named "energy left": divided by the SoC when it is the energy left, as is
+        when it turns out to be the battery's size (it does not follow the charge, FoxESS #36), nothing until the
+        charge has moved enough to tell — unless the user declared it as the energy left in YAML. Once decided, the
+        kind is kept (a stray reading afterwards changes nothing)."""
+        if b.remaining_declared:
+            return capacity_from_remaining(value, soc)
+        kinds = self.history.energy_left_kinds
+        kind = kinds.get(b.remaining_energy)
+        if kind is None:
+            seen = self.history.observe_energy_left(b.remaining_energy, soc, value)
+            if seen and (kind := energy_left_kind(*seen)):
+                kinds[b.remaining_energy] = kind  # decided: kept from now on
+        b.energy_left_kind = kind
+        if kind == "capacity":
+            return round(value, 1) if value else None
+        if kind == "remaining":
+            return capacity_from_remaining(value, soc)
+        return None
 
     async def async_save(self) -> None:
         if not self.demo:
@@ -287,7 +320,7 @@ class EnergyHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 cap = capacity_kwh(get(b.capacity_entity))
             soc = _number(get(b.soc)) if b.soc else None
             if cap is None and b.remaining_energy:
-                cap = capacity_from_remaining(capacity_kwh(get(b.remaining_energy)), soc)
+                cap = self._capacity_from_energy_left(b, capacity_kwh(get(b.remaining_energy)), soc)
             cells: list[float] = []
             if b.cells_attribute and b.cells:
                 st = get(b.cells[0])

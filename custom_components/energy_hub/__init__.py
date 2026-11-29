@@ -343,8 +343,13 @@ def settings_yaml(cfg, inst) -> str:
                 lines.append(f"      capacity_kwh: {b.capacity_kwh:g}")
             elif b.capacity_entity:
                 lines.append(f"      capacity: {b.capacity_entity}")
-            if b.remaining_energy and not b.capacity_kwh:
-                lines.append(f"      remaining_energy: {b.remaining_energy}")
+            if b.remaining_energy and not b.capacity_kwh and not b.capacity_entity:
+                # A "remaining" reading that does not follow the charge is the battery's size (#36); one not judged
+                # yet is left to the detection, which checks it, rather than declared and trusted.
+                if b.energy_left_kind == "capacity":
+                    lines.append(f"      capacity: {b.remaining_energy}")
+                elif b.remaining_declared or b.energy_left_kind == "remaining":
+                    lines.append(f"      remaining_energy: {b.remaining_energy}")
             for attr in ("soh", "cycles", "temperature"):
                 if getattr(b, attr):
                     lines.append(f"      {attr}: {getattr(b, attr)}")

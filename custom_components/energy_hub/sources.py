@@ -130,6 +130,10 @@ class BatterySource:
     capacity_entity: str | None = None
     # The energy left in the battery (kWh): with the SoC it gives the capacity when nothing reports it (FoxESS #34).
     remaining_energy: str | None = None
+    # Declared in YAML as the energy left: trusted as such, not judged on how it moves with the SoC (#36).
+    remaining_declared: bool = False
+    # What that reading turned out to be, once the charge moved enough: "remaining" or "capacity" (None: not yet).
+    energy_left_kind: str | None = None
     reserve: float = 10.0
     soh: str | None = None
     cycles: str | None = None
@@ -537,22 +541,44 @@ def _merge_unit(cfg: UnitConfig, units: list[UnitSource]) -> None:
 UNUSED_INPUT_MIN_KWH = 1.0
 
 
-def drop_unused_units(inst: Installation, days: dict[str, dict[str, Any]], producing: set[str]) -> list[str]:
+# An MPPT input reading under this voltage (V) while another reads over UNWIRED_SUNLIT_V has nothing wired to it: the
+# sun is up (a wired string sits at its open-circuit voltage even at no load), this one floats near zero (#36).
+UNWIRED_MAX_V = 50.0
+UNWIRED_SUNLIT_V = 100.0
+
+
+def unwired_strings(voltages: dict[str, float]) -> set[str]:
+    """The strings with nothing wired to them, from their voltage now (name -> V): those near zero while another
+    string is lit. At night every string reads near zero and none is singled out."""
+    if not voltages or max(voltages.values()) < UNWIRED_SUNLIT_V:
+        return set()
+    return {name for name, volts in voltages.items() if volts < UNWIRED_MAX_V}
+
+
+def drop_unused_units(
+    inst: Installation, days: dict[str, dict[str, Any]], producing: set[str], unwired: set[str] | None = None
+) -> list[str]:
     """Leave out the detected strings and panels that never produced while the installation did: an MPPT input
     with nothing wired to it (FoxESS PV2, #34) would show as a string lagging by 99 %. A unit declared by the user
     stays, and so does one producing now (``producing``: names read above zero), so that an input wired later comes
-    back at the next detection. Returns the names left out."""
-    if sum(d.get("pv", 0.0) for d in days.values()) < UNUSED_INPUT_MIN_KWH:
+    back at the next detection. ``unwired`` (see ``unwired_strings``) that never produced are left out at once,
+    without waiting for the history to build up (#36); one that did produce stays — near 0 V it is a fault (DC
+    isolator off, blown fuse) the losses must show, not an unused input. Returns the names left out."""
+    unwired = unwired or set()
+    enough = sum(d.get("pv", 0.0) for d in days.values()) >= UNUSED_INPUT_MIN_KWH
+    if not enough and not unwired:
         return []
     dropped: list[str] = []
     for attr, kind in (("strings", "strings"), ("units", "units")):
         kept = []
         for unit in getattr(inst, attr):
             produced = any((d.get(kind) or {}).get(unit.name, 0.0) > 0.01 for d in days.values())
-            if unit.declared or produced or unit.name in producing:
+            if unit.declared or unit.name in producing:
                 kept.append(unit)
-            else:
+            elif not produced and (unit.name in unwired or enough):
                 dropped.append(unit.name)
+            else:
+                kept.append(unit)
         setattr(inst, attr, kept)
     return dropped
 
@@ -575,6 +601,7 @@ def _merge_battery(cfg: BatteryConfig, inst: Installation, all_entity_ids: list[
         battery.capacity_entity = cfg.capacity
     if cfg.remaining_energy:
         battery.remaining_energy = cfg.remaining_energy
+        battery.remaining_declared = True
     battery.reserve = cfg.reserve
     if cfg.cells:
         battery.cells = sorted(fnmatch.filter(all_entity_ids, cfg.cells), key=_natural)

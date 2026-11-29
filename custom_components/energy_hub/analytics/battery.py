@@ -88,3 +88,27 @@ def soh_from_charge(soc_start: float, soc_end: float, charged_kwh: float, capaci
         return None
     measured = charged_kwh * 0.97 / (gained / 100)
     return max(0.0, min(100.0, measured / capacity_kwh * 100))
+
+
+# A reading said to be the energy left is judged on how it moves with the SoC: it needs this spread of charge (%).
+ENERGY_LEFT_MIN_SOC_SPAN = 10.0
+
+
+def energy_left_kind(soc_min: float, soc_max: float, value_min: float, value_max: float) -> str | None:
+    """Whether a battery reading named "energy left" is that, or the battery's size under a misleading name.
+
+    The energy left follows the charge: between ``soc_min`` and ``soc_max`` it moves by about
+    ``(soc_max - soc_min) / soc_max`` of its highest value. A capacity barely moves (it only drifts with the
+    health). Some FoxESS models report their size in ``bms_kwh_remaining`` (10.7 kWh at 18 %, #36), others the
+    energy left (#34), so the register's name is not enough. Returns ``"remaining"``, ``"capacity"``, or None while
+    the charge has not moved enough to tell (or the movement is in between).
+    """
+    if soc_max <= 0 or value_max <= 0 or soc_max - soc_min < ENERGY_LEFT_MIN_SOC_SPAN:
+        return None
+    expected = (soc_max - soc_min) / soc_max
+    moved = (value_max - value_min) / value_max
+    if moved <= 0.25 * expected:
+        return "capacity"
+    if moved >= 0.5 * expected:
+        return "remaining"
+    return None
