@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.12.0 - 2026-11-29
+
+### Features
+- A battery that reports the energy left in it rather than its size gets its capacity from that energy and its state of charge (`remaining_energy:` in YAML; FoxESS Modbus `bms_kwh_remaining` detected), above 10 % of charge; the YAML export of the Settings tab writes it (#34).
+
+### Fixes
+- A detected string or panel that never produced while the installation did (an MPPT input with nothing wired to it, such as a FoxESS PV2) is left out instead of showing as a string lagging by 99 %; it comes back at the next detection once it produces, and a declared one always stays (#34).
+- The battery charge line of the day's curve shows for a battery that reports no capacity (#34).
+- FoxESS Modbus batteries are DC-coupled (hybrid inverters): the battery tile and the DC / AC diagram no longer say AC (#34).
+- Settings: the roof planes are named *Roof planes* (fr *Pans de toit*) instead of *Panels*, and the panels list and the installation summary no longer show a lower-case *panels* title (#34).
+- Production → Strings: the energy and the power of a string are on two lines instead of running into each other (`0,0 kWh0,0 kW`) (#34).
+- DC / AC diagram: a long battery name is cut with an ellipsis (full name on hover) instead of running out of its box (#34).
+
 ## 1.11.0 - 2026-11-28
 
 ### Features

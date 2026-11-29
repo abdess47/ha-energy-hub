@@ -128,6 +128,8 @@ class BatterySource:
     discharge_power: str | None = None
     capacity_kwh: float | None = None
     capacity_entity: str | None = None
+    # The energy left in the battery (kWh): with the SoC it gives the capacity when nothing reports it (FoxESS #34).
+    remaining_energy: str | None = None
     reserve: float = 10.0
     soh: str | None = None
     cycles: str | None = None
@@ -241,6 +243,7 @@ class Installation:
                     b.cycles,
                     b.temperature,
                     b.capacity_entity,
+                    b.remaining_energy,
                 )
                 if e
             }
@@ -332,6 +335,7 @@ def _apply_profile(
                 charge_power=_first(profile.battery.get("charge_power", []), ids),
                 discharge_power=_first(profile.battery.get("discharge_power", []), ids),
                 capacity_entity=_first(profile.battery.get("capacity", []), ids),
+                remaining_energy=_first(profile.battery.get("remaining_energy", []), ids),
                 soh=_first(profile.battery.get("soh", []), ids),
                 cycles=_first(profile.battery.get("cycles", []), ids),
                 temperature=_first(profile.battery.get("temperature", []), ids),
@@ -528,6 +532,31 @@ def _merge_unit(cfg: UnitConfig, units: list[UnitSource]) -> None:
     same.declared = True
 
 
+# The installation must have produced this much (kWh, over the history kept) before an input that never did is
+# taken for an unused one.
+UNUSED_INPUT_MIN_KWH = 1.0
+
+
+def drop_unused_units(inst: Installation, days: dict[str, dict[str, Any]], producing: set[str]) -> list[str]:
+    """Leave out the detected strings and panels that never produced while the installation did: an MPPT input
+    with nothing wired to it (FoxESS PV2, #34) would show as a string lagging by 99 %. A unit declared by the user
+    stays, and so does one producing now (``producing``: names read above zero), so that an input wired later comes
+    back at the next detection. Returns the names left out."""
+    if sum(d.get("pv", 0.0) for d in days.values()) < UNUSED_INPUT_MIN_KWH:
+        return []
+    dropped: list[str] = []
+    for attr, kind in (("strings", "strings"), ("units", "units")):
+        kept = []
+        for unit in getattr(inst, attr):
+            produced = any((d.get(kind) or {}).get(unit.name, 0.0) > 0.01 for d in days.values())
+            if unit.declared or produced or unit.name in producing:
+                kept.append(unit)
+            else:
+                dropped.append(unit.name)
+        setattr(inst, attr, kept)
+    return dropped
+
+
 def _merge_battery(cfg: BatteryConfig, inst: Installation, all_entity_ids: list[str]) -> None:
     battery = next((b for b in inst.batteries if cfg.soc and b.soc == cfg.soc), None)
     if battery is None:
@@ -544,6 +573,8 @@ def _merge_battery(cfg: BatteryConfig, inst: Installation, all_entity_ids: list[
         battery.capacity_kwh = cfg.capacity_kwh
     if cfg.capacity:
         battery.capacity_entity = cfg.capacity
+    if cfg.remaining_energy:
+        battery.remaining_energy = cfg.remaining_energy
     battery.reserve = cfg.reserve
     if cfg.cells:
         battery.cells = sorted(fnmatch.filter(all_entity_ids, cfg.cells), key=_natural)

@@ -343,6 +343,8 @@ def settings_yaml(cfg, inst) -> str:
                 lines.append(f"      capacity_kwh: {b.capacity_kwh:g}")
             elif b.capacity_entity:
                 lines.append(f"      capacity: {b.capacity_entity}")
+            if b.remaining_energy and not b.capacity_kwh:
+                lines.append(f"      remaining_energy: {b.remaining_energy}")
             for attr in ("soh", "cycles", "temperature"):
                 if getattr(b, attr):
                     lines.append(f"      {attr}: {getattr(b, attr)}")

@@ -26,6 +26,8 @@ battery:
   soh: ['(?:^|_)battery_soh$', '(?:^|_)bms_soh$']
   cycles: ['(?:^|_)bms_cycle_count$', '(?:^|_)battery_cycle_count$']
   capacity: ['(?:^|_)bms_design_capacity$', '(?:^|_)bms_full_capacity$']
+  # The energy left (kWh): with the SoC it gives the capacity, which the BMS does not report on every model.
+  remaining_energy: ['(?:^|_)bms_kwh_remaining$']
   temperature: ['(?:^|_)battery_temp$', '(?:^|_)bms_temperature$']
   charge_energy: ['(?:^|_)battery_charge_total$']
   discharge_energy: ['(?:^|_)battery_discharge_total$']

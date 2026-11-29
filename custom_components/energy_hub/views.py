@@ -20,6 +20,7 @@ DC_COUPLED_PLATFORMS = {
     "huawei_solar",
     "solaredge",
     "solaredge_modbus_multi",
+    "foxess_modbus",
     "fronius",
     "sma",
     "solax_modbus",

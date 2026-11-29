@@ -66,7 +66,7 @@ Energy Hub works on top of the integrations below. Each one has a detection prof
 | <img src="https://raw.githubusercontent.com/juju35/ha-energy-hub/main/images/sma.png" alt="" width="16"> [SMA Solar](https://www.home-assistant.io/integrations/sma) | ✓ | ✓ | ✓ | strings |
 | <img src="https://raw.githubusercontent.com/juju35/ha-energy-hub/main/images/solax.png" alt="" width="16"> [Solax Modbus](https://github.com/wills106/homeassistant-solax-modbus) (SolaX, Growatt, Sofar, Solis, AlphaESS, Qcells…) | ✓ | ✓ | ✓ | strings, inverter maximum, state of health |
 | <img src="https://raw.githubusercontent.com/juju35/ha-energy-hub/main/images/solarman.png" alt="" width="16"> [Solarman](https://github.com/davidrapan/ha-solarman) (Deye, Sunsynk, Sol-Ark…) | ✓ | ✓ | ✓ | strings, state of health, battery modules |
-| [FoxESS Modbus](https://github.com/nathanmarlor/foxess_modbus) (H1, H3, KH, AC…) | ✓ | ✓ | ✓ | strings, state of health, cycles |
+| [FoxESS Modbus](https://github.com/nathanmarlor/foxess_modbus) (H1, H3, KH, AC…) | ✓ | ✓ | ✓ | strings, state of health, cycles, capacity from the energy left |
 | [Victron GX](https://www.home-assistant.io/integrations/victron_gx) | ✓ | ✓ | ✓ | MPPT trackers, state of health |
 | <img src="https://raw.githubusercontent.com/juju35/ha-energy-hub/main/images/tesla.png" alt="" width="16"> [Tesla Powerwall](https://www.home-assistant.io/integrations/powerwall) | ✓ | ✓ | ✓ | |
 | <img src="https://raw.githubusercontent.com/juju35/ha-energy-hub/main/images/hoymiles.png" alt="" width="16"> [Hoymiles S-Miles Home](https://github.com/Phil-0805/hoymiles-home-assistant) (HiBattery…) | ✓ | ✓ | ✓ | micro-inverters |
@@ -162,6 +162,7 @@ energy_hub:
       power_sign: charge_positive # or discharge_positive
       capacity_kwh: 15            # fixed capacity, or read from a sensor:
       # capacity: sensor.battery_capacity   # kWh, Wh or MWh (capacity_kwh wins when both are set)
+      # remaining_energy: sensor.battery_kwh_remaining   # energy left: capacity = energy left / SoC (above 10 %)
       reserve: 10                 # % kept, left out of the autonomy
       soh: sensor.battery_soh
       cycles: sensor.battery_cycles
@@ -221,7 +222,7 @@ energy_hub:
 
 The **Settings** tab shows the YAML equivalent to what is detected, ready to copy.
 
-A panel or a string of `panels:` / `strings:` reading the same entity as a detected one renames it; the others are added to the detected ones.
+A panel or a string of `panels:` / `strings:` reading the same entity as a detected one renames it; the others are added to the detected ones. A detected string or panel that has never produced while the installation did (an MPPT input with nothing wired to it) is left out; it comes back once it produces.
 
 ### Your own profiles
 

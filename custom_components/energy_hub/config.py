@@ -146,6 +146,8 @@ BATTERY_SCHEMA = vol.Schema(
         vol.Optional("capacity_kwh"): vol.All(vol.Coerce(float), vol.Range(min=0.1)),
         # The usable capacity read from a sensor (kWh, Wh or MWh), when the battery reports it; capacity_kwh wins.
         vol.Optional("capacity"): cv.entity_id,
+        # The energy left in the battery (kWh, Wh): divided by the SoC it gives the capacity when nothing reports it.
+        vol.Optional("remaining_energy"): cv.entity_id,
         vol.Optional("reserve", default=10): vol.All(vol.Coerce(float), vol.Range(min=0, max=100)),
         vol.Optional("soh"): cv.entity_id,
         vol.Optional("cycles"): cv.entity_id,
@@ -265,6 +267,7 @@ class BatteryConfig:
     charge_positive: bool = True
     capacity_kwh: float | None = None
     capacity: str | None = None
+    remaining_energy: str | None = None
     reserve: float = 10.0
     soh: str | None = None
     cycles: str | None = None
@@ -403,6 +406,7 @@ def parse(raw: dict[str, Any] | None, options: dict[str, Any] | None = None) -> 
                 charge_positive=b.get("power_sign", "charge_positive") == "charge_positive",
                 capacity_kwh=b.get("capacity_kwh"),
                 capacity=b.get("capacity"),
+                remaining_energy=b.get("remaining_energy"),
                 reserve=b.get("reserve", 10.0),
                 soh=b.get("soh"),
                 cycles=b.get("cycles"),

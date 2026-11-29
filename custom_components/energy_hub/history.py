@@ -293,10 +293,15 @@ class History:
             "exp": reading.expected_kw,
             "cs": reading.clearsky_kw,
         }
-        socs = [b for b in reading.batteries if b.soc is not None and b.capacity_kwh]
+        # The fleet's charge, weighted by capacity; a plain mean when a capacity is unknown, so that the charge
+        # curve still shows for a battery that reports none (#34).
+        socs = [b for b in reading.batteries if b.soc is not None]
         if socs:
-            cap = sum(b.capacity_kwh for b in socs)
-            values["soc"] = sum(b.soc * b.capacity_kwh for b in socs) / cap
+            if all(b.capacity_kwh for b in socs):
+                cap = sum(b.capacity_kwh for b in socs)
+                values["soc"] = sum(b.soc * b.capacity_kwh for b in socs) / cap
+            else:
+                values["soc"] = sum(b.soc for b in socs) / len(socs)
         for b in reading.batteries:
             if b.soc is not None:
                 values[f"soc:{b.key}"] = b.soc

@@ -99,7 +99,8 @@ main{padding:12px 16px 32px;max-width:1100px;margin:0 auto;display:flex;flex-dir
 .bname b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bname i{font-style:normal;font-size:10px;color:var(--secondary-text-color);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .srow .meter{margin-top:4px}
-.sval{font-size:12px;white-space:nowrap}
+.sval{font-size:12px;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+.sval i{font-style:normal;font-size:10px}
 .stack{display:flex;height:22px;border-radius:6px;overflow:hidden;font-size:11px;color:#fff}
 .stack div{display:flex;align-items:center;padding-left:6px;white-space:nowrap;overflow:hidden}
 .stack.thin{height:14px}

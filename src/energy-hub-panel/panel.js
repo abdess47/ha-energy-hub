@@ -1181,7 +1181,7 @@ export class EnergyHubPanel extends HTMLElement {
       return `<div class="subhead">${ehEsc(this._t(title))} <span class="t3">${rows.length}</span></div>${body || `<div class="hint">${ehEsc(this._t('no_strings'))}</div>`}<div class="entbar"><button class="copy ghost" data-action="unit-add" data-ukind="${kind}">${ehIcon('plus', 14)} ${ehEsc(this._t('unit_add'))}</button></div>`;
     };
     const bar = `<div class="entbar"><button class="copy" data-action="save-installation">${ehIcon('check', 14)} ${ehEsc(this._t('entities_save'))}</button></div>`;
-    return this._box(this._t('strings_box'), this._t('strings_hint'), part('strings', 'strings') + part('panels', 'panels') + bar);
+    return this._box(this._t('strings_box'), this._t('strings_hint'), part('strings', 'strings') + part('panels', 'panels_title') + bar);
   }
 
   // Wire payload for energy_hub/set_installation: a missing array leaves that
@@ -1274,7 +1274,7 @@ export class EnergyHubPanel extends HTMLElement {
       const n = (Array.isArray(s[kind]) ? s[kind] : []).length;
       return `<tr><td>${ehEsc(label)}</td><td>${n}${cap(kind) ? ` · ${this._num(cap(kind), 2)} kWp` : ''}</td></tr>`;
     };
-    o += this._box(this._t('panels'), d.kwp_estimated ? this._t('estimated') : this._t('kwp', { v: this._num(d.kwp, 2) }), `<table class="roles">${unitRow('planes', this._t('planes'))}${unitRow('strings', this._t('strings'))}${unitRow('panels', this._t('panels'))}<tr><td>${ehEsc(this._t('inverter_max_short'))}</td><td>${this._kw(d.inverter_max_kw)}</td></tr><tr><td>${ehEsc(this._t('export_limit'))}</td><td>${d.export_limit_kw ? this._kw(d.export_limit_kw) : '–'}</td></tr></table><div class="entbar"><button class="copy ghost" data-sub="sources">${ehIcon('chevron-right', 14)} ${ehEsc(this._t('open'))}</button></div>`);
+    o += this._box(this._t('strings_box'), d.kwp_estimated ? this._t('estimated') : this._t('kwp', { v: this._num(d.kwp, 2) }), `<table class="roles">${unitRow('planes', this._t('planes'))}${unitRow('strings', this._t('strings'))}${unitRow('panels', this._t('panels_title'))}<tr><td>${ehEsc(this._t('inverter_max_short'))}</td><td>${this._kw(d.inverter_max_kw)}</td></tr><tr><td>${ehEsc(this._t('export_limit'))}</td><td>${d.export_limit_kw ? this._kw(d.export_limit_kw) : '–'}</td></tr></table><div class="entbar"><button class="copy ghost" data-sub="sources">${ehIcon('chevron-right', 14)} ${ehEsc(this._t('open'))}</button></div>`);
     o += this._reference();
     return o;
   }
@@ -1305,7 +1305,13 @@ export class EnergyHubPanel extends HTMLElement {
     const dc = items.filter((b) => b.coupling === 'dc');
     const ac = items.filter((b) => b.coupling !== 'dc');
     const sel = this._node;
-    const node = (key, x, y, w, h, title, sub, color, icon) => `<g class="node${sel === key ? ' on' : ''}" data-node="${ehEsc(key)}" tabindex="0" role="button"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="var(--card-background-color)" stroke="${color}" stroke-width="${sel === key ? 2.5 : 1.4}"/><circle cx="${x + 20}" cy="${y + h / 2}" r="13" fill="${color}" fill-opacity=".14"/><g transform="translate(${x + 11} ${y + h / 2 - 9}) scale(.75)" style="color:${color}"><path fill="currentColor" d="${EH_ICONS[icon]}"/></g><text class="svgth" x="${x + 40}" y="${y + h / 2 - 3}" style="font-size:12px">${ehEsc(title)}</text><text class="svgt" x="${x + 40}" y="${y + h / 2 + 12}" style="font-size:10px">${ehEsc(sub)}</text></g>`;
+    // SVG text does not wrap or clip: a long name (FoxESS - Modbus (FoxESSmodbus), #34) is cut to the box, with an ellipsis.
+    const fit = (text, w, px) => {
+      const max = Math.max(4, Math.floor((w - 48) / px));
+      const str = String(text ?? '');
+      return str.length > max ? `${str.slice(0, max - 1).trimEnd()}…` : str;
+    };
+    const node = (key, x, y, w, h, title, sub, color, icon) => `<g class="node${sel === key ? ' on' : ''}" data-node="${ehEsc(key)}" tabindex="0" role="button"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="var(--card-background-color)" stroke="${color}" stroke-width="${sel === key ? 2.5 : 1.4}"/><circle cx="${x + 20}" cy="${y + h / 2}" r="13" fill="${color}" fill-opacity=".14"/><g transform="translate(${x + 11} ${y + h / 2 - 9}) scale(.75)" style="color:${color}"><path fill="currentColor" d="${EH_ICONS[icon]}"/></g><title>${ehEsc(title)}</title><text class="svgth" x="${x + 40}" y="${y + h / 2 - 3}" style="font-size:12px">${ehEsc(fit(title, w, 7))}</text><text class="svgt" x="${x + 40}" y="${y + h / 2 + 12}" style="font-size:10px">${ehEsc(fit(sub, w, 4.8))}</text></g>`;
     // DC side on the left: the panels and the DC-coupled batteries feed the inverter
     const dcBottom = 110 + Math.max(dc.length, 0) * 62;
     const busY = Math.max(dcBottom, 150) + 10;

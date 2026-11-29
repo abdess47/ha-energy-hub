@@ -34,7 +34,7 @@ from .const import (
 )
 from .engine import build_snapshot, estimate_kwp
 from .history import BatteryReading, ConsumerReading, History, Reading
-from .sources import PROFILES_DIR, Installation, discover, load_profiles, role_entities
+from .sources import PROFILES_DIR, Installation, discover, drop_unused_units, load_profiles, role_entities
 from .views import contract_offer
 
 _LOGGER = logging.getLogger(__name__)
@@ -86,6 +86,17 @@ def capacity_kwh(state: State | None) -> float | None:
     if unit and unit not in ENERGY_FACTORS:
         return None
     return value * ENERGY_FACTORS.get(unit, 1.0)
+
+
+# Under this charge the energy left is too small for its rounding not to blow up the capacity read from it.
+REMAINING_MIN_SOC = 10.0
+
+
+def capacity_from_remaining(remaining: float | None, soc: float | None) -> float | None:
+    """The capacity (kWh) of a battery that reports the energy left in it rather than its size: remaining / SoC."""
+    if remaining is None or soc is None or soc < REMAINING_MIN_SOC or soc > 100:
+        return None
+    return round(remaining * 100 / soc, 1)
 
 
 def energy_kwh(state: State | None) -> float | None:
@@ -156,7 +167,11 @@ class EnergyHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             prefs = manager.data
         except Exception as err:  # noqa: BLE001
             _LOGGER.debug("Energy preferences not available: %s", err)
-        self.installation = discover(self.hass, self.cfg, prefs, self.profiles)
+        inst = discover(self.hass, self.cfg, prefs, self.profiles)
+        producing = {u.name for u in (*inst.strings, *inst.units) if (self._unit_kw(u) or 0.0) > 0.0}
+        if dropped := drop_unused_units(inst, self.history.days, producing):
+            _LOGGER.debug("Energy Hub: inputs that never produced left out: %s", dropped)
+        self.installation = inst
         self._discovered_at = time.monotonic()
 
     async def async_save(self) -> None:
@@ -270,6 +285,9 @@ class EnergyHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             cap = b.capacity_kwh
             if cap is None and b.capacity_entity:
                 cap = capacity_kwh(get(b.capacity_entity))
+            soc = _number(get(b.soc)) if b.soc else None
+            if cap is None and b.remaining_energy:
+                cap = capacity_from_remaining(capacity_kwh(get(b.remaining_energy)), soc)
             cells: list[float] = []
             if b.cells_attribute and b.cells:
                 st = get(b.cells[0])
@@ -282,7 +300,7 @@ class EnergyHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             batteries.append(
                 BatteryReading(
                     b.key,
-                    _number(get(b.soc)) if b.soc else None,
+                    soc,
                     p,
                     soh=_number(get(b.soh)) if b.soh else None,
                     cycles=_number(get(b.cycles)) if b.cycles else None,
