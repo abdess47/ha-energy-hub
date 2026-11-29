@@ -285,15 +285,24 @@ def gains_calendar(gains_by_day: dict[str, float], today: date, weeks: int = 6) 
     ]
 
 
+def export_value(day: dict[str, Any], flat_price: float) -> float:
+    """A day's exported energy at the price of its half hours where it was known, at the flat price elsewhere."""
+    exported = day.get("export", 0.0)
+    if "export_eur" not in day:
+        return exported * flat_price
+    # export_priced: the kWh valued at the live price (the rest, before the entity was set, keeps the flat price).
+    priced = day.get("export_priced", exported)
+    return day["export_eur"] + max(exported - priced, 0.0) * flat_price
+
+
 def bill(history: History, today: date, import_price: float, export_price: float) -> dict[str, Any]:
     """What the electricity cost this month and over 12 months, with the solar installation and without it."""
 
     def period(keys: list[str]) -> dict[str, float | None]:
         recs = [history.days[k] for k in keys]
         # A day valued at its half hours' prices (import_eur / load_eur) when they were known, else the flat price.
-        with_solar = (
-            sum(d.get("import_eur", d.get("import", 0) * import_price) for d in recs)
-            - sum(d.get("export", 0) for d in recs) * export_price
+        with_solar = sum(d.get("import_eur", d.get("import", 0) * import_price) for d in recs) - sum(
+            export_value(d, export_price) for d in recs
         )
         without = sum(d.get("load_eur", d.get("load", 0) * import_price) for d in recs)
         return {"with": _r(with_solar, 2), "without": _r(without, 2)}

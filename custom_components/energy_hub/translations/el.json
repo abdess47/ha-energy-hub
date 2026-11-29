@@ -39,6 +39,7 @@
           "forecast_energy_today": "Πρόβλεψη ΦΒ σήμερα",
           "irradiance": "Ηλιακή ακτινοβολία",
           "tariff_price": "Τιμή ενέργειας",
+          "export_price": "Τιμή πώλησης",
           "tariff_color": "Χρώμα τιμολογίου"
         }
       },

@@ -39,6 +39,7 @@
           "forecast_energy_today": "PV-Prognose heute",
           "irradiance": "Einstrahlung",
           "tariff_price": "Energiepreis",
+          "export_price": "Einspeisepreis",
           "tariff_color": "Tariffarbe"
         }
       },

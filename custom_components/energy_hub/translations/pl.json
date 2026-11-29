@@ -39,6 +39,7 @@
           "forecast_energy_today": "Prognoza PV na dziś",
           "irradiance": "Nasłonecznienie",
           "tariff_price": "Cena energii",
+          "export_price": "Cena sprzedaży",
           "tariff_color": "Kolor taryfy"
         }
       },

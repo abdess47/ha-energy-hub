@@ -353,6 +353,7 @@
     "irradiance": "Indstråling",
     "weather": "Vejr",
     "tariff_price": "kWh-pris",
+    "export_price": "Salgspris",
     "tariff_color": "Dagens farve"
   },
   "alert_kind": {

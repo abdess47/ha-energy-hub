@@ -353,6 +353,7 @@
     "irradiance": "Ακτινοβολία",
     "weather": "Καιρός",
     "tariff_price": "Τιμή kWh",
+    "export_price": "Τιμή πώλησης",
     "tariff_color": "Χρώμα ημέρας"
   },
   "alert_kind": {

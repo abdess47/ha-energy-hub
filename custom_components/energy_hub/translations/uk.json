@@ -39,6 +39,7 @@
           "forecast_energy_today": "Прогноз СЕС на сьогодні",
           "irradiance": "Інсоляція",
           "tariff_price": "Ціна енергії",
+          "export_price": "Ціна продажу",
           "tariff_color": "Колір тарифу"
         }
       },

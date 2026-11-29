@@ -39,6 +39,7 @@
           "forecast_energy_today": "Šodienas saules prognoze",
           "irradiance": "Apspīdējums",
           "tariff_price": "Enerģijas cena",
+          "export_price": "Pārdošanas cena",
           "tariff_color": "Tarifa krāsa"
         }
       },

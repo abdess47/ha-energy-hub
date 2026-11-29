@@ -39,6 +39,7 @@
           "forecast_energy_today": "Predpoveď FVE na dnes",
           "irradiance": "Ožiarenie",
           "tariff_price": "Cena energie",
+          "export_price": "Predajná cena",
           "tariff_color": "Farba tarify"
         }
       },

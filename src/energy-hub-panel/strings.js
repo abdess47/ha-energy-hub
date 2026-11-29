@@ -312,6 +312,7 @@ export const EH_I18N = {
       irradiance: 'Irradiance',
       weather: 'Weather',
       tariff_price: 'Price of the kWh',
+      export_price: 'Export price',
       tariff_color: 'Day colour',
     },
     alert_kind: {

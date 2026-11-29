@@ -353,6 +353,7 @@
     "irradiance": "Облъчване",
     "weather": "Време",
     "tariff_price": "Цена на kWh",
+    "export_price": "Цена на продажба",
     "tariff_color": "Цвят на деня"
   },
   "alert_kind": {

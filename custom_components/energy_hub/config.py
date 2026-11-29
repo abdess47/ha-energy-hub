@@ -98,6 +98,7 @@ ROLES = (
     "forecast_energy_today",
     "irradiance",
     "tariff_price",
+    "export_price",
     "tariff_color",
 )
 KINDS = ("base", "hphc", "tempo", "weekend", "weekend_hphc", "flex")

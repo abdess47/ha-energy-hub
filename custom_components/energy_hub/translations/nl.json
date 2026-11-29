@@ -39,6 +39,7 @@
           "forecast_energy_today": "PV-verwachting vandaag",
           "irradiance": "Zoninstraling",
           "tariff_price": "Energieprijs",
+          "export_price": "Verkoopprijs",
           "tariff_color": "Tariefkleur"
         }
       },

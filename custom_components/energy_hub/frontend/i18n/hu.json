@@ -353,6 +353,7 @@
     "irradiance": "Besugárzás",
     "weather": "Időjárás",
     "tariff_price": "kWh ár",
+    "export_price": "Eladási ár",
     "tariff_color": "Napszín"
   },
   "alert_kind": {

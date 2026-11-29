@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.13.0 - 2026-11-29
+
+### Features
+- Optional live export price: declare an `export_price:` entity in `entities:` (or in the Settings tab) to value exported energy at the price of its half hour, like the existing import price. 15-minute spot prices work wherever the price sensor exposes its current value. Without it, the static `tariff.export` price is used; days recorded before the setting, and the part of a day before it, keep their flat-price valuation.
+
 ## 1.12.1 - 2026-11-29
 
 ### Fixes

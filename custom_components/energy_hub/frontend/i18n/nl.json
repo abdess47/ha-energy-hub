@@ -353,6 +353,7 @@
     "irradiance": "Instraling",
     "weather": "Weer",
     "tariff_price": "kWh-prijs",
+    "export_price": "Verkoopprijs",
     "tariff_color": "Dagkleur"
   },
   "alert_kind": {

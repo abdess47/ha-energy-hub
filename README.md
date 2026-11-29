@@ -154,6 +154,7 @@ energy_hub:
     forecast_power: sensor.solcast_power_now
     forecast_energy_today: sensor.solcast_forecast_today
     irradiance: sensor.solar_radiation      # W/m², horizontal (detected by its device class)
+    export_price: sensor.current_sell_price # live price per kWh sold (optional; tariff.export is the fallback)
   batteries:                      # one key per battery, any brand
     house:
       name: House
@@ -197,7 +198,7 @@ energy_hub:
     - sensor.zendure_ac_input
   tariff:
     import: 0.2016                # price per kWh bought, when no contract is known
-    export: 0.04                  # price per kWh sold
+    export: 0.04                  # fallback price per kWh sold when no live export_price entity is set
     currency: EUR
     contract: tempo               # base, hphc, tempo, zen_weekend, zen_weekend_hc, zen_flex (read from Tarif EDF)
     kva: 9                        # subscribed power
@@ -287,7 +288,7 @@ Every 30 seconds the integration reads the detected entities (powers converted t
 - **Batteries**: fleet charge weighted by capacity, autonomy above the reserves at the current load, state of health from charges covering at least 40 points of charge, equivalent cycles, round-trip efficiency over 30 days, cell spread and its Theil–Sen projection to the threshold (50 mV).
 - **Offer comparator**: the grid draw is kept per half hour for a year; each offer prices every half hour (off-peak ranges, week-ends and French public holidays, the Tempo colour or Zen Flex day recorded that day, or the season's expected mix when it was not), adds its subscription and is ranked. The regulated prices change on 1 February and 1 August and the Zen offers at most twice a year: the grid is EDF's published one, embedded with its date, flagged after 7 months, updated by release, and the market offers are shown as references to check against your contract.
 - **Large consumers**: on the main meter a consumer gets the home's solar share at each moment — the part the grid did not supply, so energy restored by the batteries counts as solar, as in the self-sufficiency — and its grid part is priced at its own price when it has one. On a separate meter it gets no solar, its energy is added to the home's consumption and to the energy bought, priced at its own price, and left out of the offer comparator (which replays the main meter); it is added to the home's consumption whether that consumption is measured (`load_power`) or computed, since a load sensor behind the main meter does not see a circuit with a meter of its own (if yours does, leave out `separate_meter`). A consumer known by its energy only gets as its power the slope between two changes of that energy, timed by the state's last change, and 0 once the energy has not moved for 15 minutes or twice its last interval; an energy without unit is read as kWh. Consumers detected from the Energy dashboard are keyed by their entity, so reordering the devices there keeps their history.
-- **Payback**: gains are the self-consumed energy at the price of its half hour (the price entity, else the contract's grid, else the flat import price) plus the exported energy at the export price; the projection adds the yearly gain with the chosen price rise, 0.5 %/year of degradation and one inverter replacement.
+- **Payback**: gains are the self-consumed energy at the price of its half hour (the `tariff_price` entity, else the contract's grid, else the flat import price) plus the exported energy at the price of its half hour (the `export_price` entity, else the flat `tariff.export` price); the projection adds the yearly gain with the chosen price rise, 0.5 %/year of degradation and one inverter replacement.
 
 ## Development
 

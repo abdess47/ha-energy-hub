@@ -395,11 +395,17 @@ def build_snapshot(
     load_now = reading.load_kw if reading and reading.load_kw else None
 
     # ---- finances
+    def export_eur(d: dict[str, Any]) -> float:
+        """Exported energy at its recorded price, or the flat price on older days."""
+        return views.export_value(d, cfg.export_price)
+
     def gain(d: dict[str, Any]) -> float:
         # Self-consumption valued at the price of its half hour when the contract's prices were known that day.
         if "self_eur" in d:
-            return d["self_eur"] + d["export"] * cfg.export_price
-        return savings(max(d["pv"] - d["export"], 0), d["export"], cfg.import_price, cfg.export_price).total
+            return d["self_eur"] + export_eur(d)
+        exported = d.get("export", 0.0)
+        price = export_eur(d) / exported if exported else cfg.export_price
+        return savings(max(d["pv"] - exported, 0), exported, cfg.import_price, price).total
 
     gains_by_day = {k: gain(d) for k, d in history.days.items()}
     year_keys = days_sorted[-365:]
@@ -428,7 +434,6 @@ def build_snapshot(
     year_records = [history.days[k] for k in year_keys]
     direct = sum(max(d["pv"] - d["export"] - sum(d["batt_in"].values()), 0) for d in year_records)
     restored = sum(sum(d["batt_out"].values()) for d in year_records)
-    exported = sum(d["export"] for d in year_records)
     monthly_gains = {}
     for k in days_sorted:
         monthly_gains[k[:7]] = monthly_gains.get(k[:7], 0.0) + gains_by_day[k]
@@ -532,7 +537,7 @@ def build_snapshot(
             "peak_kw": _r(rec.get("peak"), 2),
             "peak_at": rec.get("peak_at"),
             "savings": _r(gain(rec), 2),
-            "export_savings": _r(rec["export"] * cfg.export_price, 2),
+            "export_savings": _r(export_eur(rec), 2),
         },
         "yesterday": {
             "self_consumption": _r(self_consumption(ybal), 3),
@@ -630,13 +635,15 @@ def build_snapshot(
             "breakdown": {
                 "direct": _r(direct * cfg.import_price, 2),
                 "battery": _r(restored * cfg.import_price, 2),
-                "export": _r(exported * cfg.export_price, 2),
+                "export": _r(sum(export_eur(d) for d in year_records), 2),
             },
             "monthly": [{"m": k, "eur": _r(v, 2)} for k, v in sorted(monthly_gains.items())[-12:]],
             "calendar": views.gains_calendar(gains_by_day, today),
             "bill": views.bill(history, today, cfg.import_price, cfg.export_price),
             "import_price": _r(reading.import_price, 4) if reading and reading.import_price else cfg.import_price,
-            "export_price": cfg.export_price,
+            "export_price": (
+                _r(reading.export_price, 4) if reading and reading.export_price is not None else cfg.export_price
+            ),
             "comparator": views.cached_comparator(history, cfg, inst, today),
             "inverter_replacement_cost": cfg.inverter_replacement_cost,
             "inverter_lifetime_years": cfg.inverter_lifetime_years,

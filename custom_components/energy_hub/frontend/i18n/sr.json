@@ -353,6 +353,7 @@
     "irradiance": "Зрачење",
     "weather": "Време",
     "tariff_price": "Цена kWh",
+    "export_price": "Цена извоза",
     "tariff_color": "Боја дана"
   },
   "alert_kind": {

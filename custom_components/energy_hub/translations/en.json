@@ -39,6 +39,7 @@
           "forecast_energy_today": "Solar forecast energy today",
           "irradiance": "Irradiance",
           "tariff_price": "Energy price",
+          "export_price": "Export price",
           "tariff_color": "Tariff colour"
         }
       },

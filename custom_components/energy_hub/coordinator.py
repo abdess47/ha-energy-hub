@@ -377,6 +377,7 @@ class EnergyHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 reference=reference,
                 clearsky_kw=clear,
                 import_price=self._price(now, color),
+                export_price=self._export_price(),
                 # The Tempo day starts at 6:00: before that the colour entity still shows yesterday's.
                 day_color=color if now.hour >= 6 else None,
                 units=units or {},
@@ -445,6 +446,17 @@ class EnergyHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             colors = {d.isoformat(): color for d in days} if color else {}
             return offer.slot_price(now.date(), now.hour * 60 + now.minute, colors)
         return self.cfg.import_price
+
+    def _export_price(self) -> float | None:
+        """Price of the kWh sold now: the export price entity, else the flat price while it does not answer.
+
+        None when no export price entity is set, so the days keep the flat-price valuation (and follow a change of it).
+        """
+        if not role_entities(self.installation, "export_price"):
+            return None
+        if (price := _number(self._role_state("export_price"))) is not None:
+            return price
+        return self.cfg.export_price
 
     def _role_state(self, role: str) -> State | None:
         """The state of the first entity of the role that answers (the alternative-source fallback)."""

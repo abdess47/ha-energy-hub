@@ -39,6 +39,7 @@
           "forecast_energy_today": "Прогноза ФЕЦ за днес",
           "irradiance": "Слънчева радиация",
           "tariff_price": "Цена на енергията",
+          "export_price": "Цена на продажба",
           "tariff_color": "Цвят на тарифата"
         }
       },

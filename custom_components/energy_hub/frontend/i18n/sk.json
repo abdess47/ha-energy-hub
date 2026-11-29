@@ -353,6 +353,7 @@
     "irradiance": "Žiarenie",
     "weather": "Počasie",
     "tariff_price": "Cena kWh",
+    "export_price": "Predajná cena",
     "tariff_color": "Farba dňa"
   },
   "alert_kind": {

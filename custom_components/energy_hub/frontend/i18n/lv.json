@@ -353,6 +353,7 @@
     "irradiance": "Starojums",
     "weather": "Laikapstākļi",
     "tariff_price": "kWh cena",
+    "export_price": "Pārdošanas cena",
     "tariff_color": "Dienas krāsa"
   },
   "alert_kind": {

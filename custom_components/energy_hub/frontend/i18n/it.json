@@ -353,6 +353,7 @@
     "irradiance": "Irraggiamento",
     "weather": "Meteo",
     "tariff_price": "Prezzo del kWh",
+    "export_price": "Prezzo di vendita",
     "tariff_color": "Colore del giorno"
   },
   "alert_kind": {
