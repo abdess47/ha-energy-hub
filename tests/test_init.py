@@ -164,6 +164,29 @@ async def test_websocket_set_installation_saves_the_declaration(hass: HomeAssist
     assert options[CONF_PANELS][0]["name"] == "Garage"
 
 
+async def test_websocket_set_installation_ignores_a_removed_detected_unit(hass: HomeAssistant, hass_ws_client) -> None:
+    """#41: a detected string removed from the Settings tab must not come back at the reload."""
+    entry = await _setup_demo(hass)
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id(
+        {"type": "energy_hub/set_installation", "strings": [], "ignore": ["sensor.pv2_power", "sensor.pv2_voltage"]}
+    )
+    assert (await client.receive_json())["success"] is True
+    await hass.async_block_till_done()
+    options = hass.config_entries.async_get_entry(entry.entry_id).options
+    assert options["ignore"] == ["sensor.pv2_power", "sensor.pv2_voltage"]
+    assert {"sensor.pv2_power", "sensor.pv2_voltage"} <= parse({}, dict(options)).ignore
+
+    # Declared again by hand: its entities leave the ignore list.
+    await client.send_json_auto_id(
+        {"type": "energy_hub/set_installation", "strings": [{"name": "PV2", "power": "sensor.pv2_power"}]}
+    )
+    assert (await client.receive_json())["success"] is True
+    await hass.async_block_till_done()
+    options = hass.config_entries.async_get_entry(entry.entry_id).options
+    assert options["ignore"] == ["sensor.pv2_voltage"]
+
+
 async def test_websocket_set_installation_rejects_an_invalid_entity(hass: HomeAssistant, hass_ws_client) -> None:
     await _setup_demo(hass)
     client = await hass_ws_client(hass)
@@ -511,6 +534,8 @@ async def test_the_settings_payload_lists_the_declared_units(hass: HomeAssistant
     assert settings["strings"][0] == {
         "name": "Toit sud",
         "declared": True,
+        # Declared by hand, no profile found it: removing it leaves its entities alone
+        "detected": False,
         "kwp": 1.5,
         "tilt": 30.0,
         "azimuth": 200.0,

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from custom_components.energy_hub import _unit_payload
 from custom_components.energy_hub.config import HubConfig, UnitConfig, parse
 from custom_components.energy_hub.const import CONF_ENTITIES, CONF_PANELS, CONF_PLANES, CONF_STRINGS
 from custom_components.energy_hub.sources import Installation, UnitSource, _apply_yaml, role_entities
@@ -146,6 +147,8 @@ def test_a_declared_unit_renames_the_detected_one() -> None:
     assert unit.tilt == 45 and unit.azimuth == 90  # the detection's orientation is kept
     assert unit.kwp == 2.0
     assert unit.standalone is False  # a renamed detected unit is already inside the meter's total
+    # Declared since, it is still the detection's: removed from the Settings tab, its entities are ignored (#41)
+    assert _unit_payload(unit)["declared"] is True and _unit_payload(unit)["detected"] is True
 
 
 def test_a_declared_unit_of_its_own_is_standalone() -> None:

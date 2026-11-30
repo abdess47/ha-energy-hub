@@ -194,7 +194,7 @@ energy_hub:
     - name: MPPT 1
       power: sensor.inverter_pv1_power
       count_in_total: true        # add it to the PV total when the pv_power meter does not read it (false: leave out)
-  ignore:                         # entities never read (a double count, for example)
+  ignore:                         # entities never read (a double count, an unused MPPT input…); a detected string removed in Settings → Sources lands here too
     - sensor.zendure_ac_input
   tariff:
     import: 0.2016                # price per kWh bought, when no contract is known

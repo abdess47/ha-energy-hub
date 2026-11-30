@@ -23,6 +23,7 @@ from .config import INSTALLATION_SCHEMA, ROLES, YAML_SCHEMA, entity_ids, parse
 from .const import (
     BADGE_FILENAME,
     CONF_ENTITIES,
+    CONF_IGNORE,
     CONF_PANELS,
     CONF_PLANES,
     CONF_SHOW_PANEL,
@@ -239,10 +240,23 @@ async def ws_set_installation(
             options[key] = values
         else:
             options.pop(key, None)
+    # A detected string or panel removed from the Settings tab: its entities are left out, or the detection would
+    # bring it back at the reload (#41). A unit declared again with one of them takes it back out of the list.
+    ignored = set(options.get(CONF_IGNORE) or []) | set(msg.get(CONF_IGNORE) or [])
+    ignored -= {
+        u.get(attr) for key in (CONF_STRINGS, CONF_PANELS) for u in options.get(key) or [] for attr in UNIT_ENTITIES
+    }
+    if ignored:
+        options[CONF_IGNORE] = sorted(ignored)
+    else:
+        options.pop(CONF_IGNORE, None)
     hass.config_entries.async_update_entry(entry, options=options)
     connection.send_result(
         msg["id"], {key: list(entry.options.get(key) or []) for key in (CONF_PLANES, CONF_STRINGS, CONF_PANELS)}
     )
+
+
+UNIT_ENTITIES = ("power", "voltage", "current")
 
 
 def _unit_payload(unit) -> dict[str, Any]:
@@ -252,6 +266,9 @@ def _unit_payload(unit) -> dict[str, Any]:
         # Detected by the profile but not declared by the user: the panel must not write it back
         # as a declaration (that would make it count on top of the pv_power role and double count).
         "declared": bool(getattr(unit, "declared", False)),
+        # Found by the detection (renamed or edited since, or not): removed from the Settings tab, its entities are
+        # ignored, or the detection would bring it back at the reload (#41).
+        "detected": not getattr(unit, "standalone", True),
         "kwp": unit.kwp,
         "tilt": unit.tilt,
         "azimuth": unit.azimuth,

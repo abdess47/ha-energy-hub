@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.13.2 - 2026-11-30
+
+### Fixes
+- Settings → Sources: removing a string or a panel the profile detected (an unused MPPT input…), renamed or edited since or not, now sticks — its entities join an `ignore` list kept in the options instead of coming back at the next detection. Declaring a unit again with one of those entities takes it back out of the list (#41).
+
 ## 1.13.1 - 2026-11-29
 
 ### Fixes

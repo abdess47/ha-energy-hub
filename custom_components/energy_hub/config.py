@@ -215,7 +215,11 @@ INSTALLATION_ITEMS: dict[str, Any] = {
     CONF_STRINGS: DECLARED_UNIT_SCHEMA,
     CONF_PANELS: DECLARED_UNIT_SCHEMA,
 }
-INSTALLATION_SCHEMA: dict[Any, Any] = {vol.Optional(key): [schema] for key, schema in INSTALLATION_ITEMS.items()}
+INSTALLATION_SCHEMA: dict[Any, Any] = {
+    **{vol.Optional(key): [schema] for key, schema in INSTALLATION_ITEMS.items()},
+    # Entities of detected strings / panels removed from the Settings tab: left out of the detection from then on.
+    vol.Optional(CONF_IGNORE): [cv.entity_id],
+}
 
 YAML_SCHEMA = vol.Schema(
     {
@@ -418,7 +422,8 @@ def parse(raw: dict[str, Any] | None, options: dict[str, Any] | None = None) -> 
             )
             for key, b in data[CONF_BATTERIES].items()
         ],
-        ignore=set(data[CONF_IGNORE]),
+        # The YAML's and those of the detected units removed from the Settings tab (#41).
+        ignore=set(data[CONF_IGNORE]) | set(options.get(CONF_IGNORE) or []),
         consumers=[
             ConsumerConfig(
                 key=key,
