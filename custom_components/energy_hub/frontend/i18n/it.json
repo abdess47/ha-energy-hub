@@ -446,6 +446,7 @@
   "plane_add": "Aggiungi un piano",
   "remove": "Rimuovi",
   "no_strings": "Nessuna stringa dichiarata: aggiungile in Impostazioni → Sorgenti.",
+  "no_units": "Ancora nulla di dichiarato: aggiungi una riga qui sotto, poi salva.",
   "string_lagging": "{n} g in ritardo",
   "uh": "valori espressi in {u}",
   "uh_color": "nome del colore del giorno (tempo: blu, bianco, rosso)"

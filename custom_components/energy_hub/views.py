@@ -140,7 +140,12 @@ def soc_projection(
 def soh_trend(history: History, key: str, today: date, years: int = 3) -> dict[str, Any] | None:
     """Weekly state of health over the last ``years`` years and its Theil-Sen projection ``years`` years ahead."""
     start = (today - timedelta(days=365 * years)).isoformat()
-    rows = [(k, d["soh"][key]) for k, d in sorted(history.days.items()) if k >= start and key in d.get("soh", {})]
+    # Only plausible values: days recorded before 1.13.5 may hold a capacity read as a health (#47).
+    rows = [
+        (k, d["soh"][key])
+        for k, d in sorted(history.days.items())
+        if k >= start and 0 < d.get("soh", {}).get(key, 0) <= 110
+    ]
     if len(rows) < 14:
         return None
     weekly = rows[::7]

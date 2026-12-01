@@ -446,6 +446,7 @@
   "plane_add": "Ajouter un plan",
   "remove": "Supprimer",
   "no_strings": "Aucun string déclaré : ajoutez-les dans Réglages → Sources.",
+  "no_units": "Rien de déclaré pour l'instant : ajoutez une ligne ci-dessous, puis enregistrez.",
   "string_lagging": "{n} j en retrait",
   "uh": "valeurs exprimées en {u}",
   "uh_color": "le nom de la couleur du jour (tempo : bleu, blanc, rouge)"

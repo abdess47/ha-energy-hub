@@ -446,6 +446,7 @@
   "plane_add": "Adaugă un plan",
   "remove": "Elimină",
   "no_strings": "Niciun string declarat: adaugă-le în Setări → Surse.",
+  "no_units": "Nimic declarat încă: adăugați un rând mai jos, apoi salvați.",
   "string_lagging": "{n} z în urmă",
   "uh": "valori exprimate în {u}",
   "uh_color": "numele culorii zilei (tempo: albastru, alb, roșu)"

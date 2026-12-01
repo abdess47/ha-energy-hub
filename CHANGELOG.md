@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.13.5 - 2026-12-01
+
+### Fixes
+- Batteries: a `soh:` sensor that does not read a state of health (a capacity in Wh — 10240 for a 10.24 kWh BYD — or any value in an energy or charge unit, or above 110 %) is left out, and the health falls back to the estimate instead of showing 10240 %. A fraction (0.97) is read as 97 %. Days already recorded with such a value are left out of the 3-year curve (#47).
+- Settings → Sources: an empty "Strings" or "Panels" list now says to add a row and save, instead of sending to the page it is on (#46).
+
 ## 1.13.4 - 2026-12-01
 
 ### Fixes

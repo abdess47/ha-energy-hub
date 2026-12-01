@@ -446,6 +446,7 @@
   "plane_add": "Dodaj płaszczyznę",
   "remove": "Usuń",
   "no_strings": "Nie zadeklarowano stringów: dodaj je w Ustawienia → Źródła.",
+  "no_units": "Nic jeszcze nie zadeklarowano: dodaj wiersz poniżej i zapisz.",
   "string_lagging": "{n} d za pozostałymi",
   "uh": "wartości wyrażone w {u}",
   "uh_color": "nazwa koloru dnia (tempo: niebieski, biały, czerwony)"

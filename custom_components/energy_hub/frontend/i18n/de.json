@@ -446,6 +446,7 @@
   "plane_add": "Ebene hinzufügen",
   "remove": "Entfernen",
   "no_strings": "Kein String deklariert: in Einstellungen → Quellen hinzufügen.",
+  "no_units": "Noch nichts deklariert: unten eine Zeile hinzufügen und speichern.",
   "string_lagging": "{n} T hinter den anderen",
   "uh": "Werte angegeben in {u}",
   "uh_color": "Name der Tagesfarbe (tempo: blau, weiß, rot)"

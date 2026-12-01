@@ -446,6 +446,7 @@
   "plane_add": "Přidat rovinu",
   "remove": "Odebrat",
   "no_strings": "Žádný string není deklarován: přidejte je v Nastavení → Zdroje.",
+  "no_units": "Zatím nic není zadáno: přidejte řádek níže a uložte.",
   "string_lagging": "{n} d pozadu",
   "uh": "hodnoty vyjádřené v {u}",
   "uh_color": "název barvy dne (tempo: modrá, bílá, červená)"

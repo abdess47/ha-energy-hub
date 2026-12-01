@@ -446,6 +446,7 @@
   "plane_add": "Pievienot plakni",
   "remove": "Noņemt",
   "no_strings": "Nav deklarēts neviens strings: pievienojiet tos sadaļā Iestatījumi → Avoti.",
+  "no_units": "Vēl nekas nav norādīts: pievienojiet rindu zemāk un saglabājiet.",
   "string_lagging": "{n} d aiz muguras",
   "uh": "vērtības izteiktas {u}",
   "uh_color": "dienas krāsas nosaukums (tempo: zila, balta, sarkana)"

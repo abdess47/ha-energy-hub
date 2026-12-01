@@ -446,6 +446,7 @@
   "plane_add": "Lägg till ett plan",
   "remove": "Ta bort",
   "no_strings": "Ingen sträng deklarerad: lägg till dem i Inställningar → Källor.",
+  "no_units": "Inget angivet ännu: lägg till en rad nedan och spara.",
   "string_lagging": "{n} d efter de andra",
   "uh": "värden uttryckta i {u}",
   "uh_color": "namnet på dagens färg (tempo: blå, vit, röd)"

@@ -224,6 +224,7 @@ export const EH_I18N = {
     plane_add: 'Add a plane',
     remove: 'Remove',
     no_strings: 'No string declared: add them in Settings → Sources.',
+    no_units: 'Nothing declared yet: add a row below, then save.',
     string_lagging: '{n} d behind its peers',
     uh: 'values expressed in {u}',
     uh_color: 'name of the day colour (tempo: blue, white, red)',

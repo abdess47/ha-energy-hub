@@ -83,3 +83,29 @@ def test_the_coupling_declared_in_yaml_wins() -> None:
     assert battery["coupling"] == "dc"
     # A detected battery keeps the platform guess.
     assert BatterySource("x", "X", "victron").coupling is None
+
+
+def _state(value: str, unit: str | None = None):
+    from homeassistant.core import State
+
+    return State("sensor.batt_soh", value, {"unit_of_measurement": unit} if unit else {})
+
+
+def test_a_health_sensor_reading_a_capacity_is_left_out() -> None:
+    """A BYD HVS 10.2 showed a 10240 % health: the sensor read its capacity in Wh (#47)."""
+    from custom_components.energy_hub.coordinator import soh_percent
+
+    assert soh_percent(_state("10240")) is None
+    assert soh_percent(_state("10.24", "kWh")) is None
+    assert soh_percent(_state("98", "%")) == 98
+    assert soh_percent(_state("0.97")) == 97  # a fraction without unit
+    assert soh_percent(_state("unavailable")) is None
+
+
+def test_the_health_trend_skips_implausible_days() -> None:
+    history = History()
+    for d in range(1, 21):
+        history.day(date(2026, 11, d))["soh"] = {"b": 10240.0 if d < 5 else 98.0}
+    trend = engine.views.soh_trend(history, "b", date(2026, 11, 21))
+    assert trend is not None
+    assert all(v <= 100 for _k, v in trend["points"])

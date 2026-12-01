@@ -1216,7 +1216,7 @@ export class EnergyHubPanel extends HTMLElement {
     const part = (kind, title) => {
       const rows = this._instRows(kind);
       const body = rows.map((u, i) => this._unitRow(kind, u, i)).join('');
-      return `<div class="subhead">${ehEsc(this._t(title))} <span class="t3">${rows.length}</span></div>${body || `<div class="hint">${ehEsc(this._t('no_strings'))}</div>`}<div class="entbar"><button class="copy ghost" data-action="unit-add" data-ukind="${kind}">${ehIcon('plus', 14)} ${ehEsc(this._t('unit_add'))}</button></div>`;
+      return `<div class="subhead">${ehEsc(this._t(title))} <span class="t3">${rows.length}</span></div>${body || `<div class="hint">${ehEsc(this._t('no_units'))}</div>`}<div class="entbar"><button class="copy ghost" data-action="unit-add" data-ukind="${kind}">${ehIcon('plus', 14)} ${ehEsc(this._t('unit_add'))}</button></div>`;
     };
     const bar = `<div class="entbar"><button class="copy" data-action="save-installation">${ehIcon('check', 14)} ${ehEsc(this._t('entities_save'))}</button></div>`;
     return this._box(this._t('strings_box'), this._t('strings_hint'), part('strings', 'strings') + part('panels', 'panels_title') + bar);

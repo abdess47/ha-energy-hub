@@ -446,6 +446,7 @@
   "plane_add": "Dodaj ravnino",
   "remove": "Odstrani",
   "no_strings": "Noben string ni deklariran: dodajte jih v Nastavitve → Viri.",
+  "no_units": "Nič še ni navedeno: spodaj dodajte vrstico in shranite.",
   "string_lagging": "{n} d zaostanka",
   "uh": "vrednosti izražene v {u}",
   "uh_color": "ime barve dneva (tempo: modra, bela, rdeča)"

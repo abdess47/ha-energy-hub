@@ -72,6 +72,27 @@ def _number(state: State | None) -> float | None:
         return None
 
 
+# A state of health above this (%) is not one: a capacity in Wh read by mistake (10240 for a 10.24 kWh BYD, #47).
+SOH_MAX = 110.0
+
+
+def soh_percent(state: State | None) -> float | None:
+    """A state of health in %, or None when the sensor reads something else (an energy, a charge, a raw register).
+
+    A fraction (0-1) without a % unit is scaled to %; anything in an energy or charge unit, or above SOH_MAX, is
+    left out, so the health falls back to the estimate instead of showing 10240 % (#47).
+    """
+    value = _number(state)
+    if value is None or value <= 0:
+        return None
+    unit = str(state.attributes.get("unit_of_measurement") or "")
+    if unit and unit != "%":
+        return None
+    if not unit and value <= 1.0:
+        value *= 100
+    return value if value <= SOH_MAX else None
+
+
 def power_kw(state: State | None) -> float | None:
     """A power state in kW, whatever its unit (W when the unit is missing and the value is large)."""
     value = _number(state)
@@ -335,7 +356,7 @@ class EnergyHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     b.key,
                     soc,
                     p,
-                    soh=_number(get(b.soh)) if b.soh else None,
+                    soh=soh_percent(get(b.soh)) if b.soh else None,
                     cycles=_number(get(b.cycles)) if b.cycles else None,
                     temperature=_number(get(b.temperature)) if b.temperature else None,
                     capacity_kwh=cap,

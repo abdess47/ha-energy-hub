@@ -446,6 +446,7 @@
   "plane_add": "Vlak toevoegen",
   "remove": "Verwijderen",
   "no_strings": "Geen string gedeclareerd: voeg ze toe in Instellingen → Bronnen.",
+  "no_units": "Nog niets opgegeven: voeg hieronder een regel toe en sla op.",
   "string_lagging": "{n} d achter op de rest",
   "uh": "waarden uitgedrukt in {u}",
   "uh_color": "naam van de dagkleur (tempo: blauw, wit, rood)"

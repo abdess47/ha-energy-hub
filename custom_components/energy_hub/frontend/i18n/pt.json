@@ -446,6 +446,7 @@
   "plane_add": "Adicionar um plano",
   "remove": "Remover",
   "no_strings": "Nenhuma string declarada: adicione-as em Definições → Fontes.",
+  "no_units": "Nada declarado ainda: adicione uma linha abaixo e guarde.",
   "string_lagging": "{n} d atrás",
   "uh": "valores expressos em {u}",
   "uh_color": "nome da cor do dia (tempo: azul, branco, vermelho)"
