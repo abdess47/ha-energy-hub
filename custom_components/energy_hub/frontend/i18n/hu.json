@@ -250,6 +250,8 @@
   "panels": "panel",
   "per_day": "{v} naponta",
   "plane_n": "{n}. tetősík",
+  "string_n": "{n}. string",
+  "panel_n": "{n}. panel",
   "planes": "Tetősíkok",
   "panels_title": "Panelek",
   "power": "Teljesítmény",

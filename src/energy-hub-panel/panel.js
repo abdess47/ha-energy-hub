@@ -48,6 +48,16 @@ export class EnergyHubPanel extends HTMLElement {
     this._snips = [];
     this._collapsed = false;
     this._error = null;
+    // Pressed / released anywhere in the panel: see _deferRender.
+    this.shadowRoot.addEventListener?.('pointerdown', () => {
+      this._pressing = true;
+    });
+    for (const type of ['pointerup', 'pointercancel']) {
+      this.shadowRoot.addEventListener?.(type, () => {
+        this._pressing = false;
+        if (this._renderLater) this._deferRender();
+      });
+    }
   }
 
   set hass(hass) {
@@ -1213,10 +1223,14 @@ export class EnergyHubPanel extends HTMLElement {
   }
 
   // Wire payload for energy_hub/set_installation: a missing array leaves that
-  // group untouched, an empty array removes it; numbers are sent as numbers,
-  // unit rows without a name are skipped (name is the only mandatory field).
+  // group untouched, an empty array removes it; numbers are sent as numbers.
+  // A unit row left without a name gets "String n" / "Panel n" rather than being
+  // dropped (saving then lost what was typed, #46); a row left blank is skipped.
   _instPayload(groups = this._instDraft || {}) {
-    const num = (x) => (x === '' || x == null || Number.isNaN(Number(x)) ? null : Number(x));
+    const num = (x) => {
+      const v = x == null ? '' : String(x).trim().replace(',', '.');
+      return v === '' || Number.isNaN(Number(v)) ? null : Number(v);
+    };
     const txt = (x) => (x == null ? '' : String(x).trim());
     const payload = {};
     if (Array.isArray(groups.planes)) {
@@ -1233,13 +1247,15 @@ export class EnergyHubPanel extends HTMLElement {
     }
     for (const kind of ['strings', 'panels']) {
       if (!Array.isArray(groups[kind])) continue;
+      const filled = (u) => ['name', 'kwp', 'tilt', 'azimuth', 'power', 'voltage', 'current'].some((k) => txt(u[k]));
       payload[kind] = groups[kind]
+        .map((u, i) => ({ u, n: i + 1 }))
         // Only what the user actually declared: a unit merely detected by the profile arrives with
         // declared=false and is shown for information only, writing it back as a declaration would
         // make it count twice in the PV total.
-        .filter((u) => txt(u.name) && (u._edited === true || u.declared !== false))
-        .map((u) => {
-          const o = { name: txt(u.name) };
+        .filter(({ u }) => filled(u) && (u._edited === true || u.declared !== false))
+        .map(({ u, n }) => {
+          const o = { name: txt(u.name) || this._t(kind === 'strings' ? 'string_n' : 'panel_n', { n }) };
           for (const k of ['kwp', 'tilt', 'azimuth']) {
             const n = num(u[k]);
             if (n != null) o[k] = n;
@@ -1628,6 +1644,9 @@ export class EnergyHubPanel extends HTMLElement {
    */
   _deferRender() {
     setTimeout(() => {
+      // A button pressed right after typing (Save): rendering now would replace it before its click lands, and
+      // Safari does not focus buttons, so the focus test below cannot tell (#46). The release renders instead.
+      if (this._pressing) return;
       if (this._renderLater && !this.shadowRoot.activeElement?.classList?.contains('entin')) {
         this._renderLater = false;
         this._render();

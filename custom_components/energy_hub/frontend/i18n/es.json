@@ -250,6 +250,8 @@
   "panels": "paneles",
   "per_day": "{v} al día",
   "plane_n": "Plano {n}",
+  "string_n": "String {n}",
+  "panel_n": "Panel {n}",
   "planes": "Planos del tejado",
   "panels_title": "Paneles",
   "power": "Potencia",

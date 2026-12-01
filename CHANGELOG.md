@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.13.3 - 2026-12-01
+
+### Fixes
+- Settings → Sources: a string or a panel filled in without a name is no longer dropped when saving (what was typed was lost): it is saved as "String n" / "Panel n", to rename at will. A capacity typed with a decimal comma (1,5) is read too (#46).
+- Settings → Sources: the Save button pressed right after typing in a field (Safari does not focus buttons) is no longer replaced by a refresh of the panel before its click lands (#46).
+
 ## 1.13.2 - 2026-11-30
 
 ### Fixes

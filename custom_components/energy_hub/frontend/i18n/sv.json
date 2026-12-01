@@ -250,6 +250,8 @@
   "panels": "paneler",
   "per_day": "{v} per dag",
   "plane_n": "Takyta {n}",
+  "string_n": "Sträng {n}",
+  "panel_n": "Panel {n}",
   "planes": "Takytor",
   "panels_title": "Paneler",
   "power": "Effekt",

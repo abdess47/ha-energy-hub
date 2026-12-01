@@ -27,6 +27,7 @@ const context = {
   console,
   Date,
   Intl,
+  setTimeout,
 };
 vm.createContext(context);
 vm.runInContext(`${source}\nthis.e = { ehEsc, ehIcon, EH_I18N, EH_ICONS, EH_LANGS, EH_TABS, EnergyHubPanel, ENERGY_HUB_PANEL_VERSION };`, context);
@@ -264,14 +265,15 @@ test('without declared strings the box keeps a clean empty state', () => {
 const plain = (v) => JSON.parse(JSON.stringify(v));
 
 
-test('the install payload: numbers, optional fields, nameless rows dropped', () => {
+test('the install payload: numbers, optional fields, blank rows dropped, nameless rows named', () => {
   const p = panel('en');
   const payload = p._instPayload({
     planes: [{ kwp: '3.2', tilt: '', azimuth: '180' }, { kwp: '', tilt: null, azimuth: '' }],
     strings: [
       { name: ' Toit sud ', kwp: '3.2', tilt: '30', azimuth: '180', power: 'sensor.toit_sud', voltage: '', current: '', count_in_total: true },
-      { name: '', kwp: '1' },
+      { name: '', kwp: '', tilt: '', power: ' ' },
       { name: 'Garage', kwp: '', voltage: 'sensor.g_v', current: 'sensor.g_i', count_in_total: false },
+      { name: '', kwp: '1,5', azimuth: '90' },
     ],
   });
   assert.deepEqual(plain(payload), {
@@ -279,8 +281,11 @@ test('the install payload: numbers, optional fields, nameless rows dropped', () 
     strings: [
       { name: 'Toit sud', kwp: 3.2, tilt: 30, azimuth: 180, power: 'sensor.toit_sud', count_in_total: true },
       { name: 'Garage', voltage: 'sensor.g_v', current: 'sensor.g_i', count_in_total: false },
+      // #46: a row filled in without a name is kept under a default name, a comma decimal is read.
+      { name: 'String 4', kwp: 1.5, azimuth: 90 },
     ],
   });
+  assert.deepEqual(plain(p._instPayload({ panels: [{ name: '', power: 'sensor.p1' }] })), { panels: [{ name: 'Panel 1', power: 'sensor.p1' }] });
   // An empty list is sent so the backend can remove the key; absent groups are omitted.
   assert.deepEqual(plain(p._instPayload({ strings: [] })), { strings: [] });
 });
@@ -324,7 +329,7 @@ test('saving "Panels & strings" sends energy_hub/set_installation', async () => 
   p._settingsTab();
   p._instRows('strings').length = 0; // the demo settings carry detected rows: start from a clean draft
   p._instRows('strings').push({ name: 'Toit sud', kwp: '3.2', tilt: '30', azimuth: '180', power: 'sensor.toit_sud', voltage: '', current: '', count_in_total: true });
-  p._instRows('strings').push({ name: '  ', kwp: '9' });
+  p._instRows('strings').push({ name: '  ', kwp: '', power: '' });
   const calls = [];
   p._hass.callWS = async (msg) => {
     calls.push(msg);
@@ -404,4 +409,22 @@ test('every entity input of the settings says its unit', () => {
   assert.ok(hints.length >= inputs.length - 1, `${hints.length} hints for ${inputs.length} inputs (the weather entity has no unit)`);
   const fr = panel('fr');
   assert.equal(fr._unitHint('grid_power'), 'valeurs exprimées en W');
+});
+
+test('a deferred render waits for a pressed button to be released (#46)', async () => {
+  const p = panel('en');
+  let renders = 0;
+  p._render = () => {
+    renders += 1;
+  };
+  p.shadowRoot = { activeElement: null };
+  p._renderLater = true;
+  p._pressing = true; // the Save button is down: the input just lost the focus
+  p._deferRender();
+  await new Promise((r) => setTimeout(r, 5));
+  assert.equal(renders, 0, 'the button is not replaced before its click');
+  p._pressing = false;
+  p._deferRender();
+  await new Promise((r) => setTimeout(r, 5));
+  assert.equal(renders, 1);
 });

@@ -250,6 +250,8 @@
   "panels": "painéis",
   "per_day": "{v} por dia",
   "plane_n": "Água {n}",
+  "string_n": "String {n}",
+  "panel_n": "Painel {n}",
   "planes": "Águas do telhado",
   "panels_title": "Painéis",
   "power": "Potência",

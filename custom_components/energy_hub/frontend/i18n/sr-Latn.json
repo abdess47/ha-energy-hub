@@ -250,6 +250,8 @@
   "panels": "panela",
   "per_day": "{v} dnevno",
   "plane_n": "Ravan {n}",
+  "string_n": "String {n}",
+  "panel_n": "Panel {n}",
   "planes": "Ravni krova",
   "panels_title": "Paneli",
   "power": "Snaga",

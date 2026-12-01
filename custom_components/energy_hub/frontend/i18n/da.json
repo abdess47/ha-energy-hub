@@ -250,6 +250,8 @@
   "panels": "paneler",
   "per_day": "{v} om dagen",
   "plane_n": "Flade {n}",
+  "string_n": "Streng {n}",
+  "panel_n": "Panel {n}",
   "planes": "Tagflader",
   "panels_title": "Paneler",
   "power": "Effekt",

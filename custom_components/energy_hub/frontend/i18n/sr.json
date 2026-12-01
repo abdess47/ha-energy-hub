@@ -250,6 +250,8 @@
   "panels": "панела",
   "per_day": "{v} дневно",
   "plane_n": "Раван {n}",
+  "string_n": "Стринг {n}",
+  "panel_n": "Панел {n}",
   "planes": "Равни крова",
   "panels_title": "Панели",
   "power": "Снага",

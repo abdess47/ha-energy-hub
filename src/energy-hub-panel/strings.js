@@ -206,6 +206,8 @@ export const EH_I18N = {
     panels: 'panels',
     per_day: '{v} a day',
     plane_n: 'Plane {n}',
+    string_n: 'String {n}',
+    panel_n: 'Panel {n}',
     planes: 'Roof planes',
     panels_title: 'Panels',
     strings_box: 'Panels & strings',

@@ -250,6 +250,8 @@
   "panels": "panouri",
   "per_day": "{v} pe zi",
   "plane_n": "Plan {n}",
+  "string_n": "String {n}",
+  "panel_n": "Panou {n}",
   "planes": "Planuri de acoperiș",
   "panels_title": "Panouri",
   "power": "Putere",

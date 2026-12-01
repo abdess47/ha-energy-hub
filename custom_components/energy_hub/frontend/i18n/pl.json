@@ -250,6 +250,8 @@
   "panels": "paneli",
   "per_day": "{v} dziennie",
   "plane_n": "Połać {n}",
+  "string_n": "String {n}",
+  "panel_n": "Panel {n}",
   "planes": "Połacie dachu",
   "panels_title": "Panele",
   "power": "Moc",

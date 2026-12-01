@@ -250,6 +250,8 @@
   "panels": "panelen",
   "per_day": "{v} per dag",
   "plane_n": "Vlak {n}",
+  "string_n": "String {n}",
+  "panel_n": "Paneel {n}",
   "planes": "Dakvlakken",
   "panels_title": "Panelen",
   "power": "Vermogen",

@@ -250,6 +250,8 @@
   "panels": "panelov",
   "per_day": "{v} denne",
   "plane_n": "Plocha {n}",
+  "string_n": "String {n}",
+  "panel_n": "Panel {n}",
   "planes": "Plochy strechy",
   "panels_title": "Panely",
   "power": "Výkon",

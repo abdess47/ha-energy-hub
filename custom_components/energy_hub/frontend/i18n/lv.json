@@ -250,6 +250,8 @@
   "panels": "paneļi",
   "per_day": "{v} dienā",
   "plane_n": "Plakne {n}",
+  "string_n": "Virkne {n}",
+  "panel_n": "Panelis {n}",
   "planes": "Jumta plaknes",
   "panels_title": "Paneļi",
   "power": "Jauda",

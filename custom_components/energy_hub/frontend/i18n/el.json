@@ -250,6 +250,8 @@
   "panels": "πάνελ",
   "per_day": "{v} την ημέρα",
   "plane_n": "Επίπεδο {n}",
+  "string_n": "String {n}",
+  "panel_n": "Πάνελ {n}",
   "planes": "Επίπεδα στέγης",
   "panels_title": "Πάνελ",
   "power": "Ισχύς",

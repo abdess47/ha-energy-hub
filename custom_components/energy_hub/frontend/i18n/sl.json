@@ -250,6 +250,8 @@
   "panels": "panelov",
   "per_day": "{v} na dan",
   "plane_n": "Ploskev {n}",
+  "string_n": "Niz {n}",
+  "panel_n": "Panel {n}",
   "planes": "Strešne ploskve",
   "panels_title": "Paneli",
   "power": "Moč",

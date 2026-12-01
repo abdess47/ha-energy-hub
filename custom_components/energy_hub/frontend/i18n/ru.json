@@ -250,6 +250,8 @@
   "panels": "панелей",
   "per_day": "{v} в день",
   "plane_n": "Скат {n}",
+  "string_n": "Стринг {n}",
+  "panel_n": "Панель {n}",
   "planes": "Скаты крыши",
   "panels_title": "Панели",
   "power": "Мощность",

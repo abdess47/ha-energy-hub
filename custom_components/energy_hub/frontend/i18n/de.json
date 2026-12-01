@@ -250,6 +250,8 @@
   "panels": "Module",
   "per_day": "{v} pro Tag",
   "plane_n": "Fläche {n}",
+  "string_n": "String {n}",
+  "panel_n": "Modul {n}",
   "planes": "Dachflächen",
   "panels_title": "Module",
   "power": "Leistung",
