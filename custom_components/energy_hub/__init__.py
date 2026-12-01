@@ -292,8 +292,15 @@ def settings_payload(
         # Whether a pv_power meter is there: without one the units are the total, so an unset count_in_total counts.
         "pv_metered": bool(role_entities(inst, "pv_power")),
         "kwp": cfg.kwp,
-        "strings": [_unit_payload(u) for u in inst.strings],
-        "panels": [_unit_payload(u) for u in inst.units],
+        # Only what the user declared: the strings and panels a profile detects on its own are the engine's business
+        # (they are already counted). Listing them here turned the tab into rows nobody wrote and made a saved
+        # installation look like it had gained units.
+        "strings": [_unit_payload(u) for u in inst.strings if u.declared],
+        "panels": [_unit_payload(u) for u in inst.units if u.declared],
+        # What the profile reads on its own, kept apart from the rows above: the tab lists them so they can be
+        # removed (#41), but they are not rows the user wrote and they must not be counted as declarations.
+        "detected_strings": [_unit_payload(u) for u in inst.strings if not u.declared],
+        "detected_panels": [_unit_payload(u) for u in inst.units if not u.declared],
         "batteries": [
             {
                 "key": b.key,

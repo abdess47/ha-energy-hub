@@ -205,21 +205,32 @@ def _power_or_voltage_current(value: dict[str, Any]) -> dict[str, Any]:
 # A panel (micro-inverter input) or a string / MPPT input declared by hand: power, or voltage × current.
 UNIT_FIELDS: dict[Any, Any] = {
     vol.Required("name"): cv.string,
-    vol.Optional("power"): cv.entity_id,
-    vol.Optional("voltage"): cv.entity_id,
-    vol.Optional("current"): cv.entity_id,
-    vol.Optional(CONF_KWP): _peak_power(0.01),
+    # Null: the panel echoes a unit whose power (or voltage/current pair) it never had, so saving the rows as shown
+    # must not fail on a field the user did not fill. The validator comes before None so a wrong value keeps its own
+    # reason (shown next to the Save button, #51) instead of voluptuous' generic "not a valid value".
+    vol.Optional("power"): vol.Any(cv.entity_id, None),
+    vol.Optional("voltage"): vol.Any(cv.entity_id, None),
+    vol.Optional("current"): vol.Any(cv.entity_id, None),
+    vol.Optional(CONF_KWP): vol.Any(_peak_power(0.01), None),
     # Orientation of the plane behind the unit, and whether its production counts in the PV total.
     vol.Optional(CONF_TILT): vol.All(vol.Coerce(float), vol.Range(min=0, max=90)),
     vol.Optional(CONF_AZIMUTH): vol.All(vol.Coerce(float), vol.Range(min=0, max=360)),
     # Absent: counted the 1.9.0 way (inside a pv_power meter, or in the units' sum without one). True: added on
-    # top of a pv_power meter that does not read it. False: left out of the total.
-    vol.Optional(CONF_COUNT_IN_TOTAL): cv.boolean,
+    # top of a pv_power meter that does not read it. False: left out of the total. Null: same as absent, so a client
+    # can send back a unit it did not touch.
+    vol.Optional(CONF_COUNT_IN_TOTAL): vol.Any(cv.boolean, None),
 }
 UNIT_SCHEMA = vol.All(vol.Schema(UNIT_FIELDS), _power_or_voltage_current)
 # Declared from the panel's Settings tab or the options flow: the entity list is validated elsewhere, so a unit
-# may stay a name only (a plane the user wants to see listed before wiring its sensor).
-DECLARED_UNIT_SCHEMA = vol.Schema(UNIT_FIELDS)
+# may stay a name only (a plane the user wants to see listed before wiring its sensor). `declared` and `detected`
+# are read-only flags the panel gets with the unit: accepted so saving the rows as shown never fails.
+DECLARED_UNIT_SCHEMA = vol.Schema(
+    {
+        **UNIT_FIELDS,
+        vol.Optional("declared"): vol.Any(cv.boolean, None),
+        vol.Optional("detected"): vol.Any(cv.boolean, None),
+    }
+)
 
 # The installation the user declares (admin websocket command energy_hub/set_installation, options flow):
 # planes, strings and panels, each a list of the schemas above.
@@ -376,8 +387,16 @@ def _planes(values: list[dict[str, Any]]) -> list[Plane]:
     return [Plane(p[CONF_KWP], p[CONF_TILT], p[CONF_AZIMUTH]) for p in map(PLANE_SCHEMA, values)]
 
 
+# Flags the settings payload carries with a unit but that are read-only: the panel gets them back so it can tell a
+# detected row from a declared one, and they must not reach UnitConfig.
+_READ_ONLY_UNIT_KEYS = frozenset({"declared", "detected"})
+
+
 def _units(values: list[dict[str, Any]]) -> list[UnitConfig]:
-    return [UnitConfig(**u) for u in map(DECLARED_UNIT_SCHEMA, values)]
+    return [
+        UnitConfig(**{key: value for key, value in unit.items() if key not in _READ_ONLY_UNIT_KEYS})
+        for unit in map(DECLARED_UNIT_SCHEMA, values)
+    ]
 
 
 def parse(raw: dict[str, Any] | None, options: dict[str, Any] | None = None) -> HubConfig:
