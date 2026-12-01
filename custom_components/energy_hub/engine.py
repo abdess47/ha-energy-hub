@@ -340,11 +340,13 @@ def build_snapshot(
         in_30 = sum(history.days[k]["batt_in"].get(b.key, 0) for k in days_sorted[-31:-1])
         out_30 = sum(history.days[k]["batt_out"].get(b.key, 0) for k in days_sorted[-31:-1])
         soh_samples = []
-        for k in days_sorted[-31:-1]:
+        # Estimated only against a known capacity (an assumed 5 kWh gives any figure), from the SoC gained while
+        # charging and the energy charged meanwhile (#47).
+        for k in days_sorted[-31:-1] if not cap_estimated else []:
             d = history.days[k]
-            lo, hi = d["soc_min"].get(b.key), d["soc_max"].get(b.key)
-            if lo is not None and hi is not None and d["batt_in"].get(b.key):
-                soh = soh_from_charge(lo, hi, d["batt_in"][b.key], cap)
+            gained, charged = d.get("soc_up", {}).get(b.key), d["batt_in"].get(b.key)
+            if gained and charged:
+                soh = soh_from_charge(0.0, gained, charged, cap)
                 if soh is not None:
                     soh_samples.append(soh)
         cell_info = None
@@ -383,7 +385,7 @@ def build_snapshot(
                 "temperature": _r(b.temperature, 1),
                 "hours_to_full": _r(hours_to_full(states[-1]), 2),
                 "autonomy_h": _r(autonomy_hours([states[-1]], (reading.load_kw or 0.0) if reading else 0.0), 1),
-                "coupling": views.coupling(src.platform if src else ""),
+                "coupling": (src.coupling if src else None) or views.coupling(src.platform if src else ""),
                 "soc_today": views.soc_today(buckets, b.key),
                 "soc_projection": views.soc_projection(now, b.soc, b.power_kw, cap, reserve),
                 "soh_trend": views.soh_trend(history, b.key, today),

@@ -156,6 +156,9 @@ BATTERY_SCHEMA = vol.Schema(
         vol.Optional("cells"): cv.string,
         vol.Optional("cell_temperatures"): cv.string,
         vol.Optional("cells_per_module"): vol.All(vol.Coerce(int), vol.Range(min=1)),
+        # Where the battery sits: on the inverter's DC bus (hybrid inverter) or on the AC side. Unset: guessed from
+        # the integration that provides it (#47).
+        vol.Optional("coupling"): vol.In(["dc", "ac"]),
     }
 )
 
@@ -280,6 +283,7 @@ class BatteryConfig:
     cells: str | None = None
     cell_temperatures: str | None = None
     cells_per_module: int | None = None
+    coupling: str | None = None
 
 
 @dataclass(slots=True)
@@ -419,6 +423,7 @@ def parse(raw: dict[str, Any] | None, options: dict[str, Any] | None = None) -> 
                 cells=b.get("cells"),
                 cell_temperatures=b.get("cell_temperatures"),
                 cells_per_module=b.get("cells_per_module"),
+                coupling=b.get("coupling"),
             )
             for key, b in data[CONF_BATTERIES].items()
         ],

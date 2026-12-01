@@ -100,6 +100,8 @@ def _empty_day(day: str) -> dict[str, Any]:
         "cells_spread": {},
         "soc_min": {},
         "soc_max": {},
+        # Per battery, the SoC points gained while it charged: paired with batt_in for the health estimate (#47).
+        "soc_up": {},
         "soh": {},
         "cells_v": {},
         "seconds": 0.0,
@@ -230,11 +232,18 @@ class History:
                 record["units"][name] = record["units"].get(name, 0.0) + kw * h
             for name, kw in reading.strings.items():
                 record["strings"][name] = record["strings"].get(name, 0.0) + kw * h
+            before = {pb.key: pb.soc for pb in last.batteries}
             for b in reading.batteries:
                 if b.power_kw is None:
                     continue
                 side = "batt_in" if b.power_kw > 0 else "batt_out"
                 record[side][b.key] = record[side].get(b.key, 0.0) + abs(b.power_kw) * h
+                # The SoC gained over the same charging intervals as batt_in: the day's lowest and highest SoC do not
+                # belong to one charge (full at midnight, empty at dawn, half charged by a cloudy noon: #47).
+                soc0 = before.get(b.key)
+                if side == "batt_in" and soc0 is not None and b.soc is not None and b.soc > soc0:
+                    ups = record.setdefault("soc_up", {})
+                    ups[b.key] = ups.get(b.key, 0.0) + (b.soc - soc0)
             if reading.offline and reading.expected_kw:
                 record["unavailable"] += reading.expected_kw * h
         if reading.day_color:

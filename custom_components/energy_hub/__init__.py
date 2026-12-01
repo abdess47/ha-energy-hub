@@ -378,6 +378,8 @@ def settings_yaml(cfg, inst) -> str:
                 lines.append(f"      cell_temperatures: {b.cell_temperatures[0].rstrip('0123456789')}*")
             if b.cells_per_module:
                 lines.append(f"      cells_per_module: {b.cells_per_module}")
+            if b.coupling:
+                lines.append(f"      coupling: {b.coupling}")
     if inst.consumers:
         lines.append("  consumers:")
         for c in inst.consumers:

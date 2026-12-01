@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.13.4 - 2026-12-01
+
+### Fixes
+- Batteries: the estimated state of health pairs the energy charged with the charge it gained over the same intervals, instead of the day's lowest and highest charge, which often belong to different charges (full at midnight, empty at dawn, half charged by noon read as a worn battery). It is no longer estimated against an assumed capacity either, only against a known one (#47).
+- Batteries: a battery declared in YAML takes the integration behind its `soc` / `power` sensors instead of showing as "yaml", so a hybrid inverter's battery is DC-coupled again; a new `coupling: dc | ac` key sets it by hand (#47).
+
 ## 1.13.3 - 2026-12-01
 
 ### Fixes

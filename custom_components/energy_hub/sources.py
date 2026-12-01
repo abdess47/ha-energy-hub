@@ -144,6 +144,8 @@ class BatterySource:
     cells_attribute: str | None = None
     cell_temperatures: list[str] = field(default_factory=list)
     cells_per_module: int | None = None
+    # "dc" or "ac" when the YAML says so; None: guessed from the platform.
+    coupling: str | None = None
 
 
 @dataclass(slots=True)
@@ -473,7 +475,9 @@ def role_entities(inst: Installation, role: str) -> list[str]:
     return [e for e in [inst.roles.get(role), *inst.alternatives.get(role, [])] if e]
 
 
-def _apply_yaml(cfg: HubConfig, inst: Installation, all_entity_ids: list[str]) -> None:
+def _apply_yaml(
+    cfg: HubConfig, inst: Installation, all_entity_ids: list[str], platforms: dict[str, str] | None = None
+) -> None:
     known = set(all_entity_ids)
     for role, ids in cfg.entities.items():
         if not ids:
@@ -486,7 +490,7 @@ def _apply_yaml(cfg: HubConfig, inst: Installation, all_entity_ids: list[str]) -
     if cfg.forecast:
         inst.roles["forecast_power"] = cfg.forecast[0]
     for battery_cfg in cfg.batteries:
-        _merge_battery(battery_cfg, inst, all_entity_ids)
+        _merge_battery(battery_cfg, inst, all_entity_ids, platforms or {})
     for consumer_cfg in cfg.consumers:
         _merge_consumer(consumer_cfg, inst)
     for unit_cfg in cfg.strings:
@@ -583,11 +587,18 @@ def drop_unused_units(
     return dropped
 
 
-def _merge_battery(cfg: BatteryConfig, inst: Installation, all_entity_ids: list[str]) -> None:
+def _merge_battery(
+    cfg: BatteryConfig, inst: Installation, all_entity_ids: list[str], platforms: dict[str, str]
+) -> None:
     battery = next((b for b in inst.batteries if cfg.soc and b.soc == cfg.soc), None)
     if battery is None:
-        battery = BatterySource(key=cfg.key, name=cfg.name, platform="yaml")
+        # The integration behind its sensors, not "yaml": it tells how the battery is coupled (a hybrid inverter's
+        # battery declared by hand is still DC-coupled, #47).
+        platform = next((platforms[e] for e in (cfg.soc, cfg.power) if e and e in platforms), "yaml")
+        battery = BatterySource(key=cfg.key, name=cfg.name, platform=platform)
         inst.batteries.append(battery)
+    if cfg.coupling:
+        battery.coupling = cfg.coupling
     battery.key = cfg.key
     battery.name = cfg.name
     for attr in ("soc", "power", "soh", "cycles", "temperature"):
@@ -703,7 +714,7 @@ def discover(
     if prefs and any(s.get("type") in ("solar", "grid", "battery") for s in prefs.get("energy_sources", [])):
         inst.sources.append(SourceInfo("energy", "Energy dashboard", "energy", "core", "", "prefs", {}, []))
     all_ids = [e.entity_id for e in entries] + [s.entity_id for s in hass.states.async_all("sensor")]
-    _apply_yaml(cfg, inst, sorted(set(all_ids)))
+    _apply_yaml(cfg, inst, sorted(set(all_ids)), {e.entity_id: e.platform for e in entries})
     _weather(hass, cfg, inst, entries)
     _tariff(inst)
     # A charge input already counted by an inverter's battery: listed as excluded for the Settings tab.

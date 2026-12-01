@@ -89,7 +89,7 @@ Energy Hub works on top of the integrations below. Each one has a detection prof
 | Any weather station with an irradiance sensor (<img src="https://raw.githubusercontent.com/juju35/ha-energy-hub/main/images/ecowitt.png" alt="" width="16"> [Ecowitt](https://www.home-assistant.io/integrations/ecowitt), <img src="https://raw.githubusercontent.com/juju35/ha-energy-hub/main/images/weatherflow.png" alt="" width="16"> [WeatherFlow](https://www.home-assistant.io/integrations/weatherflow)…) | irradiance | | | detected by its `irradiance` device class |
 | Any <img src="https://raw.githubusercontent.com/juju35/ha-energy-hub/main/images/home_assistant.png" alt="" width="16"> [weather](https://www.home-assistant.io/integrations/weather) entity (Météo-France, Met.no, OpenWeatherMap, Open-Meteo…) | cloud cover | | | |
 
-Any other integration works through the **Energy dashboard** settings (solar production, grid import and export, battery energy are read from there) or through the `entities:` and `batteries:` YAML keys. What a source does not provide is estimated when possible (state of health from full charges, cycles from the energy discharged, kWp from the production peaks) and marked as such in the panel.
+Any other integration works through the **Energy dashboard** settings (solar production, grid import and export, battery energy are read from there) or through the `entities:` and `batteries:` YAML keys. What a source does not provide is estimated when possible (state of health from the charges against a known capacity, cycles from the energy discharged, kWp from the production peaks) and marked as such in the panel.
 
 ## Prerequisites
 
@@ -173,6 +173,7 @@ energy_hub:
       cells: sensor.jk_bms_cell_voltage_*   # glob of the cell voltage sensors
       cell_temperatures: sensor.jk_bms_cell_temperature_*
       cells_per_module: 16        # draws the cells as modules × cells
+      coupling: dc                # dc (hybrid inverter) or ac; default: guessed from the integration behind soc / power
   consumers:                      # large consumers, drawn apart (the Energy dashboard's devices are detected)
     wallbox:
       name: EV charger
