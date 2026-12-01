@@ -554,6 +554,40 @@ async def test_the_settings_payload_lists_the_declared_units(hass: HomeAssistant
     assert (panel["tilt"], panel["azimuth"], panel["count_in_total"]) == (None, None, False)
 
 
+async def test_the_settings_payload_hides_the_strings_the_profile_detects(hass: HomeAssistant, hass_ws_client) -> None:
+    """An INDEVOLT inverter exposes four DC inputs: only the strings the user declares become rows in the tab."""
+    values = {}
+    for n in range(1, 5):
+        values |= {f"dc_input_power_{n}": "300", f"dc_input_voltage_{n}": "120", f"dc_input_current_{n}": "2.5"}
+    values |= {"dc_output_power": "1200", "meter_power": "0", "battery_soc": "50"}
+    _registry_sensors(hass, "indevolt", "Indevolt SF2000", values, "sf2000")
+    coordinator = (await _setup_real(hass)).runtime_data
+    assert len(coordinator.installation.strings) == 4  # detected from the four DC inputs, and counted
+
+    client = await hass_ws_client(hass)
+    declared = [
+        {"name": "Indevolt", "power": "sensor.sf2000_dc_input_power_1", "kwp": 3, "tilt": 45, "azimuth": 190},
+        {"name": "FusionSolar", "power": "sensor.pv_1_input_power", "kwp": 2.58, "tilt": 45, "azimuth": 190},
+    ]
+    await client.send_json_auto_id({"type": "energy_hub/set_installation", "strings": declared})
+    assert (await client.receive_json())["success"] is True
+    await hass.async_block_till_done()
+
+    for _ in range(2):  # neither a reload nor a save of what the tab shows may add a row
+        await client.send_json_auto_id({"type": "energy_hub/settings"})
+        settings = (await client.receive_json())["result"]
+        assert [s["name"] for s in settings["strings"]] == ["Indevolt", "FusionSolar"]
+        assert all(s["declared"] is True for s in settings["strings"])
+        # The DC inputs stay listed apart: the tab can still remove one (#41), but they are not rows. The one the user
+        # already declared (voltage/current of input 1) is not listed twice.
+        assert [s["name"] for s in settings["detected_strings"]] == ["String 2", "String 3", "String 4"]
+        assert all(s["declared"] is False for s in settings["detected_strings"])
+        assert settings["detected_panels"] == []
+        await client.send_json_auto_id({"type": "energy_hub/set_installation", "strings": settings["strings"]})
+        assert (await client.receive_json())["success"] is True
+        await hass.async_block_till_done()
+
+
 def _pv_coordinator(hass: HomeAssistant, yaml: dict):
     entry = MockConfigEntry(domain=DOMAIN, options={})
     entry.add_to_hass(hass)

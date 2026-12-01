@@ -205,6 +205,9 @@ pre{background:var(--secondary-background-color);border-radius:8px;padding:10px 
 .ehead{padding:0 0 2px}
 .pgrid .copy,.urowhead .copy{justify-content:center;padding:4px 6px}
 .subhead{font-size:12px;font-weight:600;margin:12px 0 4px;display:flex;gap:6px;align-items:baseline}
+.detstrip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 2px;font-size:12px}
+.detunit{display:inline-flex;align-items:center;gap:2px;padding:1px 4px;border:1px solid var(--divider-color);border-radius:10px}
+.detunit button{padding:0 2px;min-height:0}
 .urow{border-top:1px solid var(--divider-color);padding:8px 0}
 .urowhead{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:8px;align-items:center}
 .uname{font-weight:600}

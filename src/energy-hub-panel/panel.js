@@ -1133,7 +1133,7 @@ export class EnergyHubPanel extends HTMLElement {
 
   _entitiesBox() {
     const e = this._data.entities || {};
-    const roles = e.all && e.all.length ? e.all : Object.keys(e.roles || {});
+    const roles = e.all?.length ? e.all : Object.keys(e.roles || {});
     if (!roles.length) return '';
     const chosen = e.configured || {};
     const detected = e.roles || {};
@@ -1185,7 +1185,7 @@ export class EnergyHubPanel extends HTMLElement {
   // only when there is no pv_power meter (the units are the total), it is not added on top of a meter.
   _countsInTotal(u) {
     if (typeof u.count_in_total === 'boolean') return u.count_in_total;
-    return !(this._settings || {}).pv_metered;
+    return !this._settings?.pv_metered;
   }
 
   _planeRow(p, i) {
@@ -1216,10 +1216,29 @@ export class EnergyHubPanel extends HTMLElement {
     const part = (kind, title) => {
       const rows = this._instRows(kind);
       const body = rows.map((u, i) => this._unitRow(kind, u, i)).join('');
-      return `<div class="subhead">${ehEsc(this._t(title))} <span class="t3">${rows.length}</span></div>${body || `<div class="hint">${ehEsc(this._t('no_units'))}</div>`}<div class="entbar"><button class="copy ghost" data-action="unit-add" data-ukind="${kind}">${ehIcon('plus', 14)} ${ehEsc(this._t('unit_add'))}</button></div>`;
+      return `<div class="subhead">${ehEsc(this._t(title))} <span class="t3">${rows.length}</span></div>${body || `<div class="hint">${ehEsc(this._t('no_units'))}</div>`}${this._detectedStrip(kind)}<div class="entbar"><button class="copy ghost" data-action="unit-add" data-ukind="${kind}">${ehIcon('plus', 14)} ${ehEsc(this._t('unit_add'))}</button></div>`;
     };
     const bar = `<div class="entbar"><button class="copy" data-action="save-installation">${ehIcon('check', 14)} ${ehEsc(this._t('entities_save'))}</button></div>`;
     return this._box(this._t('strings_box'), this._t('strings_hint'), part('strings', 'strings') + part('panels', 'panels_title') + bar);
+  }
+
+  // Units the profile reads on its own, listed apart from the rows above: they are not declarations, so they are
+  // not rows and not counted, but they stay removable (#41). A removal goes into the ignore list, saved on the next
+  // Save, and the unit disappears from here as soon as its entities are ignored.
+  _detectedStrip(kind) {
+    const units = this._settings?.[`detected_${kind}`];
+    if (!Array.isArray(units) || !units.length) return '';
+    const ignored = new Set(this._instDraft?.ignore || []);
+    const ids = (u) => ['power', 'voltage', 'current'].map((k) => String(u[k] || '').trim()).filter(Boolean);
+    const live = units.map((u, i) => ({ u, i })).filter(({ u }) => !ids(u).every((id) => ignored.has(id)));
+    if (!live.length) return '';
+    const items = live
+      .map(
+        ({ u, i }) =>
+          `<span class="detunit">${ehEsc(u.name || `#${i + 1}`)}<button class="copy ghost" data-action="unit-ignore" data-ukind="${kind}" data-udi="${i}" aria-label="${ehEsc(this._t('remove'))}" title="${ehEsc(this._t('remove'))}">${ehIcon('trash-can-outline', 12)}</button></span>`,
+      )
+      .join('');
+    return `<div class="detstrip"><span class="t3">${ehEsc(this._t('detected'))} :</span>${items}</div>`;
   }
 
   // Wire payload for energy_hub/set_installation: a missing array leaves that
@@ -1446,7 +1465,7 @@ export class EnergyHubPanel extends HTMLElement {
       o += this._box(this._t('consumers_box'), '', `<table class="roles">${cons.map(crow).join('')}</table>${this._snip(`energy_hub:\n  consumers:\n    ${cons[0].key}:\n      import_price: ${cons[0].import_price ?? 0.24}\n      separate_meter: ${cons[0].separate_meter ? 'true' : 'false'}\n`)}`);
     }
     o += this._box(this._t('installation_box'), '', `<table class="roles">${row(this._t('cost'), inst.cost != null ? this._eur(inst.cost, 0) : '–')}${row(this._t('subsidy'), inst.subsidy != null ? this._eur(inst.subsidy, 0) : '–')}${row(this._t('net_cost_label'), F.net_cost != null ? this._eur(F.net_cost, 0) : '–')}${row(this._t('commissioned'), inst.commissioned ? new Date(`${inst.commissioned}T12:00`).toLocaleDateString(this._locale, { day: 'numeric', month: 'long', year: 'numeric' }) : '–')}${row(this._t('inverter_replacement'), `${this._eur(F.inverter_replacement_cost, 0)} · ${this._t('after_years', { v: this._num(F.inverter_lifetime_years, 0) })}`)}</table>${this._snip(`energy_hub:\n  installation:\n    cost: ${inst.cost ?? 9000}\n    subsidy: ${inst.subsidy ?? 0}\n    commissioned: ${inst.commissioned ?? '2024-01-01'}\n`)}`);
-    return o + `<div class="hint">${ehEsc(this._t('yaml_wins'))}</div>`;
+    return `${o}<div class="hint">${ehEsc(this._t('yaml_wins'))}</div>`;
   }
 
   _setAlerts() {
@@ -1613,6 +1632,15 @@ export class EnergyHubPanel extends HTMLElement {
         const ids = ['power', 'voltage', 'current'].map((k) => String(unit[k] || '').trim()).filter(Boolean);
         this._instDraft.ignore = [...new Set([...(this._instDraft.ignore || []), ...ids])];
       }
+      this._render();
+    });
+    onAction('unit-ignore', (btn) => {
+      const kind = btn.dataset.ukind;
+      this._instRows(kind);
+      const unit = (this._settings?.[`detected_${kind}`] || [])[Number(btn.dataset.udi)] || {};
+      // Same as deleting a detected row (#41): ignoring its entities stops the detection from bringing it back.
+      const ids = ['power', 'voltage', 'current'].map((k) => String(unit[k] || '').trim()).filter(Boolean);
+      this._instDraft.ignore = [...new Set([...(this._instDraft.ignore || []), ...ids])];
       this._render();
     });
     const saveInstallation = (btn, groups) =>

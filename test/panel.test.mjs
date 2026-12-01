@@ -300,6 +300,44 @@ test('a unit only detected by the profile is never written back as a declaration
   });
 });
 
+test('the units the profile detects are shown apart from the rows, and a removal ignores their entities', () => {
+  const p = panel('en');
+  p._sub = 'sources';
+  const detected = [
+    { name: 'String 1', power: 'sensor.dc_1', voltage: 'sensor.v_1', current: 'sensor.a_1', declared: false },
+    { name: 'String 2', power: 'sensor.dc_2', voltage: 'sensor.v_2', current: 'sensor.a_2', declared: false },
+  ];
+  p._settings = { ...settings, strings: [], panels: [], detected_strings: detected, detected_panels: [] };
+  const html = p._settingsTab();
+  assert.match(html, /class="detstrip"/, 'listed apart from the rows');
+  assert.ok(html.includes('String 1') && html.includes('String 2'));
+  assert.equal(p._instRows('strings').length, 0, 'detected units are not rows of the tab');
+  assert.doesNotMatch(html, /<div class="subhead">Strings <span class="t3">2</, 'the row count stays at zero');
+
+  const btn = {
+    dataset: { action: 'unit-ignore', ukind: 'strings', udi: '0' },
+    disabled: false,
+    textContent: '',
+    title: '',
+    addEventListener: (_type, fn) => {
+      btn.fire = fn;
+    },
+  };
+  p._render = () => {};
+  p.shadowRoot = {
+    activeElement: null,
+    querySelector: () => null,
+    querySelectorAll: (sel) => (sel === '[data-action="unit-ignore"]' ? [btn] : []),
+  };
+  p._bind();
+  btn.fire({ currentTarget: btn });
+  assert.deepEqual(plain(p._instDraft.ignore), ['sensor.dc_1', 'sensor.v_1', 'sensor.a_1']);
+  assert.deepEqual(plain(p._instPayload({ strings: [], ignore: p._instDraft.ignore })).ignore, ['sensor.dc_1', 'sensor.v_1', 'sensor.a_1']);
+  // Ignored: it leaves the strip, the others stay.
+  const after = p._settingsTab();
+  assert.ok(!after.includes('String 1') && after.includes('String 2'));
+});
+
 test('an unset count_in_total stays unset and is shown as the coordinator counts it', () => {
   const p = panel('en');
   const unset = { name: 'MPPT 1', power: 'sensor.mppt_1', count_in_total: null, _edited: true };

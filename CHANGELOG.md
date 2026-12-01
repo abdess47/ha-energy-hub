@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.13.7 - 2026-12-01
+
+### Fixes
+- Settings → Sources: only the strings and panels you declared are listed as rows and counted; what the profile reads on its own (the MPPT inputs of a hybrid inverter, its PV inputs) is listed apart, below the rows, so a plant with two strings no longer comes back with four. Those units keep their Remove button, which adds their entities to the `ignore` list kept in the options (#41).
+- Settings → Sources: the rows the tab shows save back exactly as shown — a unit whose power sensor was never set (or wired as voltage × current instead), and the read-only `declared` / `detected` flags the tab gets with each unit, no longer make the save fail and throw away what was typed (#51).
+
 ## 1.13.6 - 2026-12-01
 
 ### Fixes
