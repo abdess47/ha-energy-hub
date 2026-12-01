@@ -382,10 +382,15 @@ export class EnergyHubPanel extends HTMLElement {
     const battName = items.length > 1 ? this._t('batteries_n', { n: items.length }) : this._t('battery');
     const battState = batt > 0.05 ? this._t('charging') : batt < -0.05 ? this._t('discharging') : fleet?.soc >= 99 ? this._t('full') : this._t('idle');
     const full = items.length === 1 && items[0].hours_to_full != null ? this._t('full_at', { v: this._time(Date.now() / 1000 + items[0].hours_to_full * 3600) }) : '';
+    // The energy of the day beside each live power (#54): produced, consumed, and bought / sold for the grid.
+    const T = d.today || {};
+    const day = (v) => (v == null ? '' : `<span class="tday" title="${ehEsc(`${this._kwh(v)} ${this._t('today')}`)}">${ehEsc(this._kwh(v))}</span>`);
+    const gridDay = T.import_kwh != null || T.export_kwh != null ? `↓ ${this._num(T.import_kwh || 0, (T.import_kwh || 0) < 10 ? 1 : 0)} · ↑ ${this._kwh(T.export_kwh || 0)}` : '';
     const socBar = fleet?.soc != null ? `<div class="soc"><div style="width:${fleet.soc}%"></div></div>` : '';
-    // Large consumers under the home: the four drawing the most now (then today), each fed from the home.
+    // Large consumers under the home: the four drawing the most now (then today), each fed from the home, with the
+    // power drawn and, on a smaller line, the energy drawn today (#54).
     const cons = this._consumers().slice().sort((a, b) => (b.kw || 0) - (a.kw || 0) || (b.kwh || 0) - (a.kwh || 0)).slice(0, 4);
-    let o = `<svg class="flow" viewBox="0 0 680 ${cons.length ? 296 : 228}" role="img" aria-label="Energy flow">`;
+    let o = `<svg class="flow" viewBox="0 0 680 ${cons.length ? 312 : 228}" role="img" aria-label="Energy flow">`;
     if (cons.length) {
       const mw = 150;
       const gap = 12;
@@ -394,17 +399,18 @@ export class EnergyHubPanel extends HTMLElement {
         const x = left + i * (mw + gap);
         const cx = x + mw / 2;
         o += flowPath(`M340 218 C340 236 ${cx} 230 ${cx} 248`, c.kw || 0, c.color);
-        o += `<foreignObject x="${x}" y="248" width="${mw}" height="44"><div xmlns="http://www.w3.org/1999/xhtml" class="node cnode" title="${ehEsc(c.name)}"><div class="pa" style="background:${c.color}22;color:${c.color}">${ehIcon(c.icon, 15)}</div><div class="tt"><div class="t1">${ehEsc(c.name)}</div><div class="t2">${this._kw(c.kw || 0)}</div></div></div></foreignObject>`;
+        const today = `${this._kwh(c.kwh || 0)} ${this._t('today')}`;
+        o += `<foreignObject x="${x}" y="248" width="${mw}" height="58"><div xmlns="http://www.w3.org/1999/xhtml" class="node cnode" title="${ehEsc(`${c.name} · ${today}`)}"><div class="pa" style="background:${c.color}22;color:${c.color}">${ehIcon(c.icon, 15)}</div><div class="tt"><div class="t1">${ehEsc(c.name)}</div><div class="t2">${this._kw(c.kw || 0)}</div><div class="t3 ckwh">${ehEsc(today)}</div></div></div></foreignObject>`;
       });
     }
     o += flowPath('M340 72 L340 156', pvHome, EH_GREEN);
     if (fleet) o += flowPath('M285 46 C185 46 120 84 120 156', batt, EH_TEAL, batt < 0);
     o += flowPath('M395 46 C495 46 560 84 560 156', grid, grid < 0 ? EH_BLUE : '#888780', grid > 0);
     o += label(378, 112, pvHome) + (fleet ? label(178, 74, batt) : '') + label(502, 74, grid);
-    o += node(250, 12, 'white-balance-sunny', '#FAEEDA', '#854F0B', this._t('solar'), this._kw(pv), L.peak_share != null ? this._t('of_peak', { v: this._pct(L.peak_share) }) : '');
+    o += node(250, 12, 'white-balance-sunny', '#FAEEDA', '#854F0B', this._t('solar'), `${this._kw(pv)}${day(T.pv_kwh)}`, L.peak_share != null ? this._t('of_peak', { v: this._pct(L.peak_share) }) : '');
     if (fleet) o += node(30, 156, 'battery-charging', '#E1F5EE', '#0F6E56', `${battName} · ${battState}`, this._pct(fleet.soc / 100), full, socBar);
-    o += node(250, 156, 'home-lightning-bolt-outline', '#EAF3DE', '#3B6D11', this._t('home'), this._kw(load), load > 0 ? this._t('solar_share', { v: this._pct(Math.min(pvHome / load, 1)) }) : '');
-    o += node(470, 156, 'transmission-tower', '#E6F1FB', '#185FA5', `${this._t('grid')} · ${grid < -0.02 ? this._t('exporting') : grid > 0.02 ? this._t('importing') : this._t('idle')}`, this._kw(grid), '');
+    o += node(250, 156, 'home-lightning-bolt-outline', '#EAF3DE', '#3B6D11', this._t('home'), `${this._kw(load)}${day(T.load_kwh)}`, load > 0 ? this._t('solar_share', { v: this._pct(Math.min(pvHome / load, 1)) }) : '');
+    o += node(470, 156, 'transmission-tower', '#E6F1FB', '#185FA5', `${this._t('grid')} · ${grid < -0.02 ? this._t('exporting') : grid > 0.02 ? this._t('importing') : this._t('idle')}`, this._kw(grid), ehEsc(gridDay));
     return `${o}</svg>`;
   }
 

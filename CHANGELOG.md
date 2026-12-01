@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.14.0 - 2026-12-01
+
+### Features
+- Overview: the energy flow gives the energy of the day next to each live power (#54): produced by the solar, consumed by the home, bought and sold on the grid (↓ / ↑), and drawn by each large consumer on a smaller line under its power.
+
 ## 1.13.6 - 2026-12-01
 
 ### Fixes
