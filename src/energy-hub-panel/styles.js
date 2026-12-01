@@ -65,6 +65,7 @@ main{padding:12px 16px 32px;max-width:1100px;margin:0 auto;display:flex;flex-dir
 .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
 .box h3{margin:0;font-size:14px;font-weight:500}
 .hint{font-size:11px;color:var(--secondary-text-color)}
+.savemsg{color:var(--error-color,#db4437);overflow-wrap:anywhere}
 .legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin:2px 0 6px}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--secondary-text-color)}
 .sw{width:10px;height:10px;border-radius:3px;display:inline-block}

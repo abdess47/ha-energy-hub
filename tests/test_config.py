@@ -175,3 +175,21 @@ def test_a_declared_orientation_overrides_the_detected_one() -> None:
     assert (unit.tilt, unit.azimuth) == (15, 270)
     assert unit.count_in_total is False
     assert unit.declared is True
+
+
+def test_a_peak_power_typed_in_wp_is_read_in_kwp() -> None:
+    """#51: 5955 typed in the kWp field of a string (Wp) failed the save; it is read as 5.955 kWp."""
+    import voluptuous as vol
+
+    from custom_components.energy_hub.config import INSTALLATION_SCHEMA
+
+    schema = vol.Schema(INSTALLATION_SCHEMA)
+    msg = schema(
+        {
+            CONF_STRINGS: [{"name": "String 1", "kwp": 5955, "tilt": 45, "azimuth": 160, "power": "sensor.pv_power"}],
+            CONF_PLANES: [{"kwp": "3280"}],
+        }
+    )
+    assert msg[CONF_STRINGS][0]["kwp"] == 5.955
+    assert msg[CONF_PLANES][0]["kwp"] == 3.28
+    assert schema({CONF_STRINGS: [{"name": "Big", "kwp": 1000}]})[CONF_STRINGS][0]["kwp"] == 1000

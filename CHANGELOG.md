@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.13.6 - 2026-12-01
+
+### Fixes
+- Settings → Sources: a peak power typed in Wp in the kWp field of a string, a panel or a plane (5955 for 5.955 kWp) made the save fail; a value above 1000 is now read as Wp and saved in kWp, in the Settings tab as in YAML (#51).
+- Settings: when a save fails, its reason shows next to the button instead of only in a tooltip, out of sight on a touch screen (#51).
+
 ## 1.13.5 - 2026-12-01
 
 ### Fixes

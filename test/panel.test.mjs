@@ -428,3 +428,21 @@ test('a deferred render waits for a pressed button to be released (#46)', async 
   await new Promise((r) => setTimeout(r, 5));
   assert.equal(renders, 1);
 });
+
+test('a failed save shows its reason next to the button, not only in a tooltip (#51)', async () => {
+  const p = panel();
+  const appended = [];
+  const bar = { querySelector: () => appended[0] || null, append: (el) => appended.push(el) };
+  const btn = { disabled: false, textContent: '', title: '', parentElement: bar, ownerDocument: { createElement: () => ({ className: '', textContent: '' }) } };
+  const reason = "value must be at most 1000 for dictionary value @ data['strings'][0]['kwp']";
+  await p._saveSetting(btn, () => Promise.reject(new Error(reason)), () => {});
+  assert.equal(btn.textContent, 'Failed');
+  assert.equal(btn.disabled, false);
+  assert.equal(appended.length, 1);
+  assert.equal(appended[0].className, 'hint savemsg');
+  assert.equal(appended[0].textContent, reason);
+  // A second failure reuses the same line
+  await p._saveSetting(btn, () => Promise.reject(new Error('again')), () => {});
+  assert.equal(appended.length, 1);
+  assert.equal(appended[0].textContent, 'again');
+});

@@ -1664,6 +1664,17 @@ export class EnergyHubPanel extends HTMLElement {
     } catch (err) {
       btn.textContent = this._t('entities_failed');
       btn.title = err?.message || '';
+      // The reason shows next to the button: a tooltip alone stays out of sight on a touch screen (#51).
+      const bar = btn.parentElement;
+      if (bar && err?.message) {
+        let note = bar.querySelector('.savemsg');
+        if (!note) {
+          note = btn.ownerDocument.createElement('span');
+          note.className = 'hint savemsg';
+          bar.append(note);
+        }
+        note.textContent = err.message;
+      }
       btn.disabled = false;
       return;
     }

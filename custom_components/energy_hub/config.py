@@ -113,9 +113,19 @@ OFFER_SCHEMA = vol.Schema(
     }
 )
 
+
+def _peak_power(minimum: float) -> Any:
+    """A peak power in kWp. A value above 1000 is a power typed in Wp (5955 for 5.955 kWp, #51): read in kWp."""
+
+    def _from_watts(value: float) -> float:
+        return value / 1000 if value > 1000 else value
+
+    return vol.All(vol.Coerce(float), _from_watts, vol.Range(min=minimum, max=1000))
+
+
 PLANE_SCHEMA = vol.Schema(
     {
-        vol.Required(CONF_KWP): vol.All(vol.Coerce(float), vol.Range(min=0.05, max=1000)),
+        vol.Required(CONF_KWP): _peak_power(0.05),
         vol.Optional(CONF_TILT, default=30): vol.All(vol.Coerce(float), vol.Range(min=0, max=90)),
         vol.Optional(CONF_AZIMUTH, default=180): vol.All(vol.Coerce(float), vol.Range(min=0, max=360)),
     }
@@ -198,7 +208,7 @@ UNIT_FIELDS: dict[Any, Any] = {
     vol.Optional("power"): cv.entity_id,
     vol.Optional("voltage"): cv.entity_id,
     vol.Optional("current"): cv.entity_id,
-    vol.Optional(CONF_KWP): vol.All(vol.Coerce(float), vol.Range(min=0.01, max=1000)),
+    vol.Optional(CONF_KWP): _peak_power(0.01),
     # Orientation of the plane behind the unit, and whether its production counts in the PV total.
     vol.Optional(CONF_TILT): vol.All(vol.Coerce(float), vol.Range(min=0, max=90)),
     vol.Optional(CONF_AZIMUTH): vol.All(vol.Coerce(float), vol.Range(min=0, max=360)),
