@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.14.2 - 2026-12-02
+
+### Fixes
+- Overview: the production chart now draws the grid (#57) — the power bought and sold today as two lines (solid grey for import, distinct from the dashed forecast, blue for export; also in the hover tooltip), and the energy bought and sold per day or month on the 7 d / 30 d / 12 m views. The import includes the large consumers on a separate meter, as the day's total does.
+- Overview: the grid's energy of the day in the energy flow reads `← 29 kWh · → 0 kWh`, each with its unit and named in a tooltip (grid import / export); the arrows follow the drawing, where imported energy flows left to the home and exported energy right to the grid, instead of the ambiguous ↓ / ↑ (#57).
+
 ## 1.14.1 - 2026-12-02
 
 ### Fixes

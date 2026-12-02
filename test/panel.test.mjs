@@ -490,5 +490,32 @@ test('the flow gives the energy of the day beside the live power (#54)', () => {
   const flow = panel('en')._flow();
   assert.match(flow, /<div class="t1">Solar<\/div><div class="t2">[^<]*kW<span class="tday" title="20 kWh today">20 kWh<\/span>/);
   assert.match(flow, /<div class="t1">Home<\/div><div class="t2">[^<]*kW<span class="tday" title="15 kWh today">15 kWh<\/span>/);
-  assert.match(flow, /↓ 7\.4 · ↑ 9\.8 kWh/);
+  // Bought and sold, each with its unit and named in a tooltip; arrows follow the drawing (#57)
+  assert.match(flow, /<span title="Grid import · 7\.4 kWh today">← 7\.4 kWh<\/span> · <span title="Grid export · 9\.8 kWh today">→ 9\.8 kWh<\/span>/);
+});
+
+test('the production chart draws the grid bought and sold (#57)', () => {
+  const p = panel('en');
+  p._period = 'today';
+  const today = p._curve();
+  assert.match(today, /stroke="#378ADD" stroke-width="1\.4"/);
+  assert.match(today, /Grid export<\/span>/);
+  // The EV charger on its own meter is bought apart: the import line carries it, as the day's import does
+  assert.match(today, /stroke="#5F5E5A" stroke-width="1\.4"/);
+  assert.match(today, /Grid import<\/span>/);
+  for (const period of ['7d', '30d', '12m']) {
+    p._period = period;
+    const bars = p._curve();
+    assert.match(bars, /stroke="#5F5E5A" stroke-width="1\.4"/, period);
+    assert.match(bars, /Grid import<\/span>/, period);
+    assert.match(bars, / · Grid import [\d.]+ kWh · Grid export [\d.]+ kWh/, period);
+  }
+  // No point on the axis for a day with nothing sold; a lighter grey on a dark theme
+  p._period = '30d';
+  p._data.periods['30d'] = p._data.periods['30d'].map((r, i) => (i === 3 ? { ...r, export: 0 } : r));
+  const zero = p._curve();
+  const blueDots = (zero.match(/<circle [^>]*fill="#378ADD"/g) || []).length;
+  assert.equal(blueDots, p._data.periods['30d'].filter((r) => r.export > 0.01).length);
+  p._hass = { ...p._hass, themes: { darkMode: true } };
+  assert.match(p._curve(), /stroke="#D3D1C7" stroke-width="1\.4"/);
 });
