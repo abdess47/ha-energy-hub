@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.14.4 - 2026-12-03
+
+### Maintenance
+- New step-by-step [user guide](https://juju35.github.io/ha-energy-hub/), linked at the top of the README (#61): getting started, checking the detection, completing the setup, reading the panel, alerts, troubleshooting and a glossary.
+- README: what you save in the panel's Settings tab (entity of each role, roof planes, strings, panels) wins over YAML, as it always did — the README said the opposite.
+
 ## 1.14.3 - 2026-12-03
 
 ### Maintenance
