@@ -6,6 +6,7 @@
 [![Lint](https://github.com/juju35/ha-energy-hub/actions/workflows/lint.yml/badge.svg)](https://github.com/juju35/ha-energy-hub/actions/workflows/lint.yml)
 [![Release](https://img.shields.io/github/v/release/juju35/ha-energy-hub)](https://github.com/juju35/ha-energy-hub/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/juju35/ha-energy-hub/blob/main/LICENSE)
+[![User guide](https://img.shields.io/badge/User%20guide-read-ef9f27?logo=readthedocs&logoColor=white)](https://juju35.github.io/ha-energy-hub/)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/julienstep9)
 
 <p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-energy-hub/main/custom_components/energy_hub/brand/icon.png" alt="Energy Hub" width="120"></p>
@@ -13,6 +14,9 @@
 A Home Assistant integration that adds an **Energy Hub** panel to the sidebar for your **solar installation**: what your panels produce, what your home uses, how your batteries are doing, how much you lose and how much you save.
 
 It works with the solar, battery and meter integrations you already have and finds them by itself: install it, and the panel fills in.
+
+<p align="center"><a href="https://juju35.github.io/ha-energy-hub/"><img src="https://img.shields.io/badge/%F0%9F%93%96%20Read%20the%20user%20guide-ef9f27?style=for-the-badge" alt="Read the user guide" height="36"></a></p>
+<p align="center"><b>New to Energy Hub?</b> The <a href="https://juju35.github.io/ha-energy-hub/">user guide</a> walks you through installing, checking the detection and completing your setup, step by step.</p>
 
 [![Open your Home Assistant instance and open a repository inside the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=juju35&repository=ha-energy-hub&category=integration)
 
@@ -135,11 +139,12 @@ Copy `custom_components/energy_hub/` to `/config/custom_components/energy_hub/`,
 
 ### YAML
 
-YAML is **optional**: use it to complete or correct what was detected. Anything set in YAML wins.
+YAML is **optional**: use it to complete or correct what was detected. It wins over the detection, except for what you save in the panel's **Settings** tab (the entity of each role, and the roof planes, strings and panels), which wins over YAML.
 
 - Put the `energy_hub:` block in your `configuration.yaml` (or in a [package](https://www.home-assistant.io/docs/configuration/packages/)), never inside `custom_components/`.
 - It is read **at startup only**: check the configuration, then **restart** Home Assistant.
 - The **Settings** tab of the panel shows the YAML matching what was detected, ready to copy.
+- Step by step: [Complete your setup](https://juju35.github.io/ha-energy-hub/complete-setup.html) in the user guide.
 
 A good start, to get accurate expected production and losses:
 
