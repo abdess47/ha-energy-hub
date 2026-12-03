@@ -1,0 +1,83 @@
+---
+// The layout of every page: top bar, the pages menu, the 90 px illustrated header, the page, previous / next.
+import guide from "../../guide.config.mjs";
+import { BASE, COFFEE, RAW, REPO, SITE, icon, pages, renderPage, scene } from "../lib/guide.mjs";
+import "../styles/guide.css";
+
+const { page } = Astro.props;
+const { html, toc } = renderPage(page);
+const i = pages.indexOf(page);
+const prev = pages[i - 1];
+const next = pages[i + 1];
+const brandIcon = `${RAW}/${guide.icon}`;
+const title = page.order === 1 ? `${guide.name} user guide` : `${page.title} · ${guide.name} user guide`;
+const coffeeCup = `<svg class="coffee-cup" aria-hidden="true" viewBox="0 0 24 24"><g fill="none" stroke="#0D0C22" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M6.9 10.2 8.2 21.1c.1.6.5.9 1 .9h5.6c.5 0 .9-.3 1-.9l1.3-10.9" fill="#fff"/><path d="M7.4 12.6c1.6-.7 3.3.5 4.9-.1 1.4-.6 2.7-.6 4.1-.2L16.7 10.2H7.3Z" fill="#FFDD00" stroke="none"/><rect x="5.3" y="7.4" width="13.4" height="2.9" rx="1.45" fill="#FFDD00"/><path d="M8.4 7.3V5.6c0-.9 1.6-1.9 3.6-1.9s3.6 1 3.6 1.9v1.7" fill="#FFDD00"/></g></svg>`;
+const tocHtml = toc.length > 1 ? `<nav class="toc" aria-label="On this page">${toc.map((t) => `<a class="chip neutral" href="#${t.id}">${t.html}</a>`).join("")}</nav>` : "";
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content={page.subtitle}>
+<meta property="og:title" content={title}>
+<meta property="og:description" content={page.subtitle}>
+<meta property="og:type" content="website">
+<meta property="og:image" content={`${RAW}/${guide.ogImage}`}>
+<meta name="theme-color" content="#e9ecef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111315" media="(prefers-color-scheme: dark)">
+<link rel="icon" href={brandIcon}>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cookie&family=Roboto:wght@400;500;700&family=Roboto+Mono&display=swap">
+<!-- The theme chosen on the showcase site or here (same key) applies before the page is drawn; otherwise the system's -->
+<script is:inline>{let t;try{t=localStorage.getItem("theme")}catch{}document.documentElement.dataset.theme=t==="light"||t==="dark"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}</script>
+</head>
+<body style={`--c:${guide.accent}`}>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap bar">
+    <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Pages" aria-expanded="false" aria-controls="side" set:html={icon("mdiMenu")} />
+    <a class="brand" href={BASE}>
+      <img class="brand-icon" src={brandIcon} alt="" width="32" height="32">
+      <span class="brand-text"><b>{guide.name}</b><span class="brand-sub"> user guide</span></span>
+    </a>
+    <nav class="actions">
+      <a class="coffee-btn" href={COFFEE} target="_blank" rel="noopener" title="Buy me a coffee"><Fragment set:html={coffeeCup} /><span>Buy me a coffee</span></a>
+      <a class="icon-btn" href={REPO} title="GitHub" aria-label={`${guide.name} on GitHub`} set:html={icon("mdiGithub")} />
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-mode="auto" set:html={icon("mdiThemeLightDark", "ic-auto") + icon("mdiWhiteBalanceSunny", "ic-light") + icon("mdiWeatherNight", "ic-dark")} />
+    </nav>
+  </div>
+</header>
+<div class="wrap layout">
+  <aside class="side ha-card" id="side" aria-label="Pages">
+    {pages.map((q) => (
+      <a class={`nav-item${q === page ? " active" : ""}`} href={q.href} aria-current={q === page ? "page" : undefined}>
+        <span class="logo sm" set:html={icon(q.icon)} /><span class="nav-text"><b>{q.title}</b><span>{q.subtitle}</span></span>
+      </a>
+    ))}
+    <a class="nav-item more" href={`${SITE}projects/${guide.repo}/`}><span class="logo sm" set:html={icon("mdiHomeAssistant")} /><span class="nav-text"><b>Home Assistant projects</b><span>{guide.name} and the other ha-* projects</span></span></a>
+  </aside>
+  <main id="main" tabindex="-1">
+    <article class="ha-card page">
+      <div class="illus"><Fragment set:html={scene()} /><div class="illus-row"><span class="logo" set:html={icon(page.icon)} /><div class="titles"><h1 class="name">{page.title}</h1><div class="sub">{page.subtitle}</div></div></div></div>
+      <div class="md" set:html={tocHtml + html} />
+      <footer class="page-foot">
+        <nav class="pager" aria-label="Previous and next page">
+          {prev ? <a class="btn ghost" href={prev.href}><Fragment set:html={icon("mdiChevronLeft")} />{prev.title}</a> : <span></span>}
+          {next && <a class="btn" href={next.href}>{next.title}<Fragment set:html={icon("mdiChevronRight")} /></a>}
+        </nav>
+        <a class="edit muted" href={`${REPO}/edit/main/docs/content/${page.file}`}><Fragment set:html={icon("mdiPencilOutline")} />Edit this page on GitHub</a>
+      </footer>
+    </article>
+  </main>
+</div>
+<button class="to-top icon-btn" id="to-top" type="button" aria-label="Back to top" title="Back to top" set:html={icon("mdiArrowUp")} />
+<footer class="wrap footer muted">
+  <span>{guide.name} is free and open source (<a href={`${REPO}/blob/main/LICENSE`}>MIT</a>) · Part of the <a href={SITE}>Home Assistant projects</a> of <a href="https://github.com/juju35">juju35</a></span>
+  <span>Not affiliated with Home Assistant</span>
+</footer>
+<script is:inline src={`${BASE}guide.js`}></script>
+</body>
+</html>

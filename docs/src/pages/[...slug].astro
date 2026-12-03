@@ -1,0 +1,11 @@
+---
+// One page of the guide per file of content/ (the one with order: 1 is the home page, index.html).
+import Guide from "../layouts/Guide.astro";
+import { pages } from "../lib/guide.mjs";
+
+export function getStaticPaths() {
+  return pages.map((page) => ({ params: { slug: page.slug }, props: { page } }));
+}
+const { page } = Astro.props;
+---
+<Guide page={page} />

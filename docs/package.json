@@ -1,0 +1,15 @@
+{
+  "name": "user-guide",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@mdi/js": "^7.4.47",
+    "astro": "^7.4.7",
+    "marked": "^17.0.1"
+  }
+}

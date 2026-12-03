@@ -1,15 +1,12 @@
 ---
 title: Getting started
-nav_order: 2
+order: 2
 icon: mdiRocketLaunchOutline
 subtitle: Install, add the integration, try the demo
 ---
 
-# Getting started
-{: .no_toc }
-
-1. TOC
-{:toc}
+> [!SUMMARY]
+> Install from the Marketplace, restart, add the integration — there's no question to answer. The **Energy** panel then appears in the sidebar. No solar panels? Try the demo mode.
 
 ## What you need
 
@@ -17,8 +14,8 @@ subtitle: Install, add the integration, try the demo
 - **A solar production sensor**: the power or energy of your inverter, micro-inverters or solar battery, from any integration. See the [list of supported integrations](https://github.com/juju35/ha-energy-hub#supported-integrations).
 - **Nice to have**: the [Energy dashboard](https://www.home-assistant.io/docs/energy/) already set up, a grid meter (Linky, smart plug on the main line…) and a solar forecast integration ([Forecast.Solar](https://www.home-assistant.io/integrations/forecast_solar) or Solcast). Energy Hub works without them, but shows more with them.
 
-{: .tip }
-If your solar production already appears in the Energy dashboard, Energy Hub will find it.
+> [!TIP]
+> If your solar production already appears in the Energy dashboard, Energy Hub will find it.
 
 ## Install
 
@@ -51,10 +48,10 @@ Open **Energy** in the sidebar. The panel has six tabs:
 | **Finances** | What you save and when the installation pays for itself |
 | **Settings** | What was detected, and what you can complete |
 
-{: .note }
-Some figures need time. Right after installing, charts are short and some boxes say **learning**: Energy Hub collects data as it goes. Loss detection needs from 3 days (a string lagging) to 90 days (soiling); see [How long before…?](troubleshooting.html#how-long-before-i-see-everything).
+> [!NOTE]
+> Some figures need time. Right after installing, charts are short and some boxes say **learning**: Energy Hub collects data as it goes. Loss detection needs from 3 days (a string lagging) to 90 days (soiling); see [How long before…?](troubleshooting.md#how-long-before-i-see-everything).
 
-Next step: [check what was detected](check-detection.html).
+Next step: [check what was detected](check-detection.md).
 
 ## Try the demo mode
 

@@ -1,23 +1,20 @@
 ---
 title: Check what was detected
-nav_order: 3
+order: 3
 icon: mdiMagnify
 subtitle: Three minutes to check what Energy Hub found
 ---
 
-# Check what was detected
-{: .no_toc }
-
 Energy Hub guesses your installation. Take three minutes to check its guesses: everything else depends on them.
 
-1. TOC
-{:toc}
+> [!SUMMARY]
+> Energy Hub guesses your installation by itself. Open **Energy → Settings**, glance at the checks and the suggestions, and fix a sensor if one is wrong. Three minutes, once.
 
 ## Open the Settings tab
 
 Open **Energy → Settings**. It has five sub-tabs: **Sources**, **Installation**, **Tariffs**, **Alerts** and **YAML**.
 
-<img src="https://raw.githubusercontent.com/juju35/ha-energy-hub/main/screenshots/light-settings.png" alt="Settings, Sources sub-tab" width="720">
+![Settings, Sources sub-tab](shot:settings|720)
 
 ## Look at the configuration checks
 
@@ -27,12 +24,12 @@ Go to **Settings → Installation**. The **Configuration** box lists six checks:
 |---|---|
 | **Production detected** | No solar sensor found: [choose it yourself](#fix-a-wrong-or-missing-sensor) |
 | **Grid meter** | Imports and exports are computed or missing: add your meter's sensors |
-| **Batteries** | Normal if you have none; otherwise see [Batteries](complete-setup.html#batteries) |
+| **Batteries** | Normal if you have none; otherwise see [Batteries](complete-setup.md#batteries) |
 | **Forecast** | Expected production relies on weather or clear sky: add a forecast integration if you like |
-| **Panel orientation** | Expected production and losses are rough: [give your roof planes](complete-setup.html#1-your-roof-planes) |
-| **Tariff and installation cost** | Savings and payback use default prices: [give yours](complete-setup.html#3-your-tariff) |
+| **Panel orientation** | Expected production and losses are rough: [give your roof planes](complete-setup.md#1-your-roof-planes) |
+| **Tariff and installation cost** | Savings and payback use default prices: [give yours](complete-setup.md#3-your-tariff) |
 
-<img src="https://raw.githubusercontent.com/juju35/ha-energy-hub/main/screenshots/light-settings-installation.png" alt="Settings, Installation sub-tab" width="720">
+![Settings, Installation sub-tab](shot:settings-installation|720)
 
 The **DC / AC layout** above draws your installation as Energy Hub understands it. Click an element (inverter, battery, meter…) to see which entities it reads.
 
@@ -56,6 +53,9 @@ The **Data quality · 24 h** box shows, for each sensor used, the last 24 hours:
 
 ## Fix a wrong or missing sensor
 
+> [!EXAMPLE]
+> You have two inverters, one on the house and one on the garage. Energy Hub only found the first one: in **Solar power**, add the garage inverter's sensor after the first, separated by a comma. The two are added up and the panel shows your whole production.
+
 In **Settings → Sources → Entities**, each role (solar power, grid power, home power, forecast…) shows the entity used. To change one:
 
 1. Pick another entity in the field. You can give several, separated by commas: for **solar power** they are **added up** (two inverters, for example); for the other roles, the first one that answers is used.
@@ -63,11 +63,11 @@ In **Settings → Sources → Entities**, each role (solar power, grid power, ho
 
 Leave a field empty to go back to the automatic detection.
 
-{: .important }
-**Grid power** must be **positive when you buy** from the grid and negative when you sell. If your meter does the opposite, imports and exports will be swapped: see [Troubleshooting](troubleshooting.html#import-and-export-are-swapped).
+> [!WARNING]
+> **Grid power** must be **positive when you buy** from the grid and negative when you sell. If your meter does the opposite, imports and exports will be swapped: see [Troubleshooting](troubleshooting.md#import-and-export-are-swapped).
 
 ## Excluded entities
 
 The **Excluded** box lists entities Energy Hub chose not to read, with the reason: *ignored* (by you) or *already counted by the inverter* (to avoid counting the same energy twice).
 
-Next step: [complete your setup](complete-setup.html).
+Next step: [complete your setup](complete-setup.md).

@@ -1,33 +1,30 @@
 ---
 title: Alerts and notifications
-nav_order: 6
+order: 6
 icon: mdiBellOutline
 subtitle: Be told when something goes wrong, once a day at most
 ---
 
-# Alerts and notifications
-{: .no_toc }
-
-1. TOC
-{:toc}
+> [!SUMMARY]
+> Energy Hub tells you when something is wrong with your installation — a panel lagging, the inverter capping, dirt on the panels, a battery cell drifting, a sensor that stopped — **once a day at most**. Alerts show in the panel; to get them on your phone, give a notify target.
 
 ## The alerts
 
 Energy Hub watches your installation and raises an alert when:
 
-| Alert | When |
-|---|---|
-| **Clipping** | more than 0.3 kWh clipped by the inverter in the day |
-| **String or panel lagging** | a string or panel under 90 % of its peers for 3 days |
-| **Recurring shading** | the same dip on 10 clear days or more |
-| **Soiling** | more than 3 % of the production lost to dirt: a cleaning may pay |
-| **Cell drift** | a battery cell will reach a 50 mV spread within 14 days |
-| **Battery to battery** | more than 0.1 kW sent from one battery into another |
-| **Source not updating** | an entity in use is unavailable |
+| Alert | When | Example |
+|---|---|---|
+| **Clipping** | more than 0.3 kWh clipped by the inverter in the day | A sunny May day: the production stays flat at the inverter maximum from 12:00 to 14:00 |
+| **String or panel lagging** | a string or panel under 90 % of its peers for 3 days | A panel always paler than its neighbours: a dead leaf, a loose connector |
+| **Recurring shading** | the same dip on 10 clear days or more | Every morning at 9:00, the tree in the garden shades two panels |
+| **Soiling** | more than 3 % of the production lost to dirt: a cleaning may pay | After a dry spring with pollen, the production slowly drifts down |
+| **Cell drift** | a battery cell will reach a 50 mV spread within 14 days | One cell of the garage battery lags behind the others |
+| **Battery to battery** | more than 0.1 kW sent from one battery into another | Two batteries of different brands charging each other at night |
+| **Source not updating** | an entity in use is unavailable | The inverter's Wi-Fi dropped: its sensors are unavailable |
 
 Alerts show in the **Overview** tab and as a number on the **Energy** entry of the sidebar (red when one is an error). The rules are listed in **Settings → Alerts**.
 
-<img src="https://raw.githubusercontent.com/juju35/ha-energy-hub/main/screenshots/light-settings-alerts.png" alt="Settings, Alerts sub-tab" width="760">
+![Settings, Alerts sub-tab](shot:settings-alerts|760)
 
 ## Notifications
 

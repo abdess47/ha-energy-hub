@@ -46,6 +46,8 @@ jobs:
     # A manual run on another branch would publish its unmerged commit as the latest release.
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    outputs:
+      published: ${{ steps.version.outputs.exists == 'false' }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -90,3 +92,13 @@ jobs:
           files: energy_hub.zip
           body_path: notes.md
           make_latest: true
+
+  # Each release republishes the user guide (pages.yml), so the online guide always matches the latest version.
+  guide:
+    needs: release
+    if: needs.release.outputs.published == 'true'
+    uses: ./.github/workflows/pages.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

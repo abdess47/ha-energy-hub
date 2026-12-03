@@ -1,15 +1,12 @@
 ---
 title: Troubleshooting
-nav_order: 7
+order: 8
 icon: mdiLifebuoy
 subtitle: The usual questions, and how to fix what looks wrong
 ---
 
-# Troubleshooting
-{: .no_toc }
-
-1. TOC
-{:toc}
+> [!SUMMARY]
+> Most surprises come from a sensor read the wrong way (grid or battery sign), a value counted twice, or a browser that still shows the old version. Below, the usual questions and how to fix them.
 
 ## The Energy entry is not in the sidebar
 
@@ -19,7 +16,7 @@ subtitle: The usual questions, and how to fix what looks wrong
 
 ## The panel is empty or says "missing" everywhere
 
-Energy Hub found no solar sensor. Either add your production to the Energy dashboard, or pick it in **Settings → Sources → Entities**. See [My installation is not detected at all](complete-setup.html#my-installation-is-not-detected-at-all).
+Energy Hub found no solar sensor. Either add your production to the Energy dashboard, or pick it in **Settings → Sources → Entities**. See [My installation is not detected at all](complete-setup.md#my-installation-is-not-detected-at-all).
 
 ## Import and export are swapped
 
@@ -32,12 +29,12 @@ template:
         unit_of_measurement: W
         device_class: power
         state_class: measurement
-        state: "{{ '{{' }} -(states('sensor.my_meter_power') | float(0)) {{ '}}' }}"
+        state: "{{ -(states('sensor.my_meter_power') | float(0)) }}"
 ```
 
 ## A battery charges when it discharges
 
-Its power sensor uses the other sign. Declare the battery in YAML with `power_sign: discharge_positive` (see [Batteries](complete-setup.html#batteries)).
+Its power sensor uses the other sign. Declare the battery in YAML with `power_sign: discharge_positive` (see [Batteries](complete-setup.md#batteries)).
 
 ## The production is counted twice
 

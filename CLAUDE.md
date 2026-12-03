@@ -100,28 +100,30 @@ This builds on other Home Assistant integrations, so keep the `## Supported inte
 - Tests check that every language has exactly the English keys and placeholders.
 
 ## User guide (docs/) — keep it in step with every change
-The user guide at https://juju35.github.io/ha-energy-hub/ is built by GitHub Pages (classic Jekyll, branch `main`,
-folder `/docs`) on every merge: there is nothing to deploy, but **nothing updates it by itself** — the agent does.
+The user guide at https://juju35.github.io/ha-energy-hub/ is built with Astro (`cd docs && npm ci && npm run build`,
+into `docs/dist/`, not committed) and published on GitHub Pages by `pages.yml` at each merge on `main` that touches
+`docs/` and at each release (`release.yml` calls it) — but **nothing updates its content by itself**: the agent does.
+It shares its layout with every ha-* user guide (`docs/src/`, shared: change only `docs/guide.config.mjs` and
+`docs/content/` here; see `docs/README.md`).
 - **Any PR that changes what a user sees or does** (a panel tab or box, a setting, a YAML key, an option, a sensor,
   an alert or its rule, a threshold or a delay, a supported integration, an install step, a default) **updates the
-  matching page of `docs/` in the same PR**, as it updates the README. A `feat` or `fix` with no change in `docs/`
-  must say why in the PR description (e.g. "internal only").
+  matching page of `docs/content/` in the same PR**, as it updates the README. A `feat` or `fix` with no change in
+  `docs/` must say why in the PR description (e.g. "internal only").
 - Where to look: `getting-started.md` (install, options, demo, update), `check-detection.md` (Settings → Sources and
   Installation, entities per role), `complete-setup.md` (planes, inverter, tariff, cost, batteries, consumers,
   strings / panels, panel vs YAML precedence), `panel-tour.md` (one section per tab), `alerts.md` (alert table with
-  the rules of `alert_rule` in `src/energy-hub-panel/strings.js`, notifications, event, sensors),
-  `troubleshooting.md` (FAQ, "How long before…" table of the learning delays), `glossary.md` (terms shown in the panel).
+  the rules of `alert_rule` in `src/energy-hub-panel/strings.js`, notifications, event, sensors), `glossary.md`
+  (terms shown in the panel), `troubleshooting.md` (FAQ, "How long before…" table of the learning delays; last).
 - Facts come from the code, not from memory: labels from `strings.js` (English), keys and precedence from `config.py`,
   delays from the `MIN_DAYS` constants (`analytics/`) and `COMPARATOR_MIN_DAYS` (`views.py`). A new tab, sub-tab or
-  page gets its section; a new page needs `title`, `nav_order`, `icon` (a key of `docs/_data/icons.yml`, add the MDI
-  path there) and `subtitle` in its front matter.
-- The guide is for users, in plain English: what to click or write and why, short sentences, no internals. The full
-  YAML reference stays in the README; the guide links to it rather than copying it (jscpd scans `docs/` too).
-- Screenshots: link the `screenshots/light-*.png` files of `main` (raw URLs); the guide switches them to their
-  `dark-*` twins with the theme. A capture the guide needs must also be shown in the README (`check_screenshots.py`).
-- Look: `docs/_layouts/default.html` + `docs/assets/css/guide.css` copy the tokens of the homeassistant-projects
-  site (ha-neutral palette, Roboto, 90 px illustrated header in the project accent `#ef9f27`); keep them aligned
-  with that site rather than restyling. `docs/` changes alone are `docs:` PRs: no bump, no CHANGELOG entry.
+  page gets its section; a new page needs `title`, `order`, `icon` (an MDI name) and `subtitle` in its front matter.
+- The guide is for users, in plain English: what to click or write and why, short sentences, no internals. Each page
+  opens with `> [!SUMMARY]` (in short) and each feature gets a `> [!EXAMPLE]`; callouts `> [!TIP]` / `> [!NOTE]` /
+  `> [!WARNING]`. The full YAML reference stays in the README; the guide links to it rather than copying it (jscpd
+  scans `docs/` too).
+- Screenshots: `![alt](shot:overview|760)` shows `screenshots/light-overview.png` of `main`, switched to its
+  `dark-*` twin with the theme. A capture the guide needs must also be shown in the README (`check_screenshots.py`).
+- `docs/` changes alone are `docs:` PRs: no bump, no CHANGELOG entry.
 
 ## Screenshots — do not edit or commit them by hand
 The Screenshots workflow regenerates them on the PR branch and commits them as the

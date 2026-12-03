@@ -1,17 +1,14 @@
 ---
 title: Complete your setup
-nav_order: 4
+order: 4
 icon: mdiTuneVariant
 subtitle: The details that make the figures accurate
 ---
 
-# Complete your setup
-{: .no_toc }
-
 Energy Hub works as soon as it finds a solar sensor. A few details make its figures much more accurate. They are listed here **from the most useful to the least**: stop whenever you like.
 
-1. TOC
-{:toc}
+> [!SUMMARY]
+> Energy Hub already works. Each step below makes its figures more accurate — the roof first, then the inverter, the tariff and the installation cost. Do the first one or two, stop whenever you like.
 
 ## Panel or YAML?
 
@@ -37,8 +34,8 @@ What you save **in the panel** wins over YAML. To go back to YAML (or to the det
 
 Once it is read, **Settings → YAML** in the panel shows *configuration.yaml in use*.
 
-{: .tip }
-**Settings → YAML** shows the YAML matching what Energy Hub detected. Click **Copy YAML**, paste it into `configuration.yaml` and adjust: you start from something that already works.
+> [!TIP]
+> **Settings → YAML** shows the YAML matching what Energy Hub detected. Click **Copy YAML**, paste it into `configuration.yaml` and adjust: you start from something that already works.
 
 ## 1. Your roof planes
 
@@ -85,7 +82,7 @@ energy_hub:
 
 For an EDF contract without Tarif EDF, add `contract:` (`base`, `hphc`, `tempo`, `zen_weekend`, `zen_weekend_hc` or `zen_flex`), `kva:` and, for off-peak hours, `offpeak: "22:00-06:00"`. Your current settings show in **Settings → Tariffs**.
 
-<img src="https://raw.githubusercontent.com/juju35/ha-energy-hub/main/screenshots/light-settings-tariffs.png" alt="Settings, Tariffs sub-tab" width="720">
+![Settings, Tariffs sub-tab](shot:settings-tariffs|720)
 
 ## 4. Your installation cost
 
@@ -142,4 +139,4 @@ An input with nothing wired to it (an unused MPPT input) is hidden as long as it
 2. Or choose the sensors yourself in **Settings → Sources → Entities**.
 3. Or write your own detection profile: see [Your own profiles](https://github.com/juju35/ha-energy-hub#your-own-profiles) in the README.
 
-Next: [learn to read the panel](panel-tour.html).
+Next: [learn to read the panel](panel-tour.md).
