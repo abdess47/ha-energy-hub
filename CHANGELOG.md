@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.15.0 - 2026-12-03
+
+### Features
+- **Energy dashboard batteries, Home Assistant 2026.12**: their state of charge (`stat_soc`), name and usable capacity — a figure in kWh or a capacity sensor (`entity_capacity`) — are taken from the dashboard when it gives them, instead of being guessed.
+
+### Fixes
+- A battery of the Energy dashboard measured **per direction** (from the grid, from solar, to the home, to the grid — new in Home Assistant 2026.12) with no total energies no longer stops the detection: its energies are read per direction.
+
 ## 1.14.4 - 2026-12-03
 
 ### Maintenance

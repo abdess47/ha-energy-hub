@@ -403,30 +403,43 @@ def _from_energy_prefs(prefs: dict[str, Any] | None, inst: Installation, hass: H
                     inst.roles.setdefault("grid_power", power["stat_rate"])
                     inst.signs.setdefault("grid_power", "import_positive")
         elif kind == "battery":
-            energy_entity = ent_reg.async_get(source["stat_energy_from"])
-            soc = None
-            if energy_entity and energy_entity.device_id:
-                for entry in er.async_entries_for_device(ent_reg, energy_entity.device_id):
-                    if (entry.device_class or entry.original_device_class) == "battery" and entry.domain == "sensor":
-                        soc = entry.entity_id
-                        break
-            # A battery a profile already found on the same device (its own SoC sensor) is not added twice (#32).
-            device_id = energy_entity.device_id if energy_entity else None
-            if device_id and any(_device_of(ent_reg, b.soc) == device_id for b in inst.batteries):
-                continue
-            if soc and all(b.soc != soc for b in inst.batteries):
-                inst.batteries.append(
-                    BatterySource(
-                        key=f"energy_{len(inst.batteries)}",
-                        name="Battery",
-                        platform="energy",
-                        soc=soc,
-                        power=source.get("stat_rate"),
-                        charge_positive=False,
-                        charge_energy=source.get("stat_energy_to"),
-                        discharge_energy=source.get("stat_energy_from"),
-                    )
-                )
+            _battery_from_prefs(source, inst, ent_reg)
+
+
+def _battery_from_prefs(source: dict[str, Any], inst: Installation, ent_reg: er.EntityRegistry) -> None:
+    """A battery of the Energy dashboard: measured in total (stat_energy_from / stat_energy_to) or, since Home
+    Assistant 2026.12, per direction (from the grid, from solar, to the home, to the grid); its state of charge and
+    capacity as the dashboard gives them (stat_soc, capacity, entity_capacity), else its SoC found on its device."""
+    discharge = source.get("stat_energy_from") or source.get("stat_energy_to_home") or source.get("stat_energy_to_grid")
+    charge = source.get("stat_energy_to") or source.get("stat_energy_from_solar") or source.get("stat_energy_from_grid")
+    anchor = next((e for e in (discharge, charge, source.get("stat_soc"), source.get("stat_rate")) if e), None)
+    energy_entity = ent_reg.async_get(anchor) if anchor else None
+    soc = source.get("stat_soc") if str(source.get("stat_soc") or "").startswith("sensor.") else None
+    if not soc and energy_entity and energy_entity.device_id:
+        for entry in er.async_entries_for_device(ent_reg, energy_entity.device_id):
+            if (entry.device_class or entry.original_device_class) == "battery" and entry.domain == "sensor":
+                soc = entry.entity_id
+                break
+    # A battery a profile already found on the same device (its own SoC sensor) is not added twice (#32).
+    device_id = energy_entity.device_id if energy_entity else None
+    if device_id and any(_device_of(ent_reg, b.soc) == device_id for b in inst.batteries):
+        return
+    if soc and all(b.soc != soc for b in inst.batteries):
+        capacity = source.get("capacity")
+        inst.batteries.append(
+            BatterySource(
+                key=f"energy_{len(inst.batteries)}",
+                name=str(source.get("name") or "Battery"),
+                platform="energy",
+                soc=soc,
+                power=source.get("stat_rate"),
+                charge_positive=False,
+                charge_energy=charge,
+                discharge_energy=discharge,
+                capacity_kwh=float(capacity) if isinstance(capacity, int | float) and capacity > 0 else None,
+                capacity_entity=source.get("entity_capacity"),
+            )
+        )
 
 
 def _consumers_from_prefs(prefs: dict[str, Any] | None, inst: Installation, hass: HomeAssistant) -> None:
