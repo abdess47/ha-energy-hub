@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.14.3 - 2026-12-03
+
+### Maintenance
+- README rewritten in plainer words: the panel's tabs at a glance, a minimal YAML example with a table of every key (the full example folded), and how it works in one table (#59).
+
 ## 1.14.2 - 2026-12-02
 
 ### Fixes
