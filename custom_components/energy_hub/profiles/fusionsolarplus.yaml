@@ -3,21 +3,24 @@ platform: fusionsolarplus
 status: beta
 url: https://github.com/JortvanSchijndel/FusionSolarPlus
 # Huawei FusionSolar (cloud portal) through the FusionSolarPlus custom integration.
-# Entity ids are built by the integration as `sensor.fsp_<device serial>_<signal name>`, so every pattern
-# is anchored on the signal suffix: a device name or serial never breaks detection.
-# Values stay in kW exactly as the integration publishes them - the coordinator converts, no maths here.
-# The plant carries the installation total; each inverter only carries its own share.
+# The plant carries the installation total (flow_solar_power, today_energy); the inverter its own share
+# (rated_power); each MPPT input is a string (pv_1, pv_2) and each optimizer a panel.
 roles:
-  pv_power: ['_flow_solar_power$']
-  pv_energy: ['_total_energy$', '_today_energy$']
-  inverter_max_power: ['_rated_power$']
-# One string per inverter: FusionSolarPlus exposes no per-MPPT power, so the inverter is the finest unit.
-# These strings are a fallback for installations where the plant flow sensor does not exist (the
-# integration skips a flow sensor whose value is None): the coordinator only falls back to the strings
-# when no pv_power sensor is found, so plant total and inverters never add up twice.
+  pv_power: ['flow_solar_power$']
+  pv_energy: ['^total_energy$', '^today_energy$']
+  grid_import_energy: ['imported_grid_energy$']
+  grid_export_energy: ['pv_feed_in_energy$']
+  inverter_max_power: ['rated_power$']
+# Two MPPT inputs on the inverter. Their power reads in W; the coordinator converts it.
 strings:
-  power: ['fsp_(.+)_current_active_power$']
+  power: ['pv_(\d+)_input_power$']
+  voltage: ['pv_(\d+)_input_voltage$']
+  current: ['pv_(\d+)_input_current$']
+# One optimizer (DC-DC module) per panel.
+units:
+  power: ['optimizer_(\w+)_output_power$']
 capabilities:
   strings: provided
+  optimizers: provided
   pmax: provided
   soc: absent

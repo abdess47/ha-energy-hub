@@ -97,6 +97,7 @@ main{padding:12px 16px 32px;max-width:1100px;margin:0 auto;display:flex;flex-dir
 .meter{height:10px;border-radius:5px;background:var(--secondary-background-color);overflow:hidden}
 .meter div{height:10px}
 .srow{align-items:start}
+.syshead{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--secondary-text-color);margin:10px 0 4px;padding:3px 8px;background:var(--card-background-color,#fff);border-left:3px solid var(--amber,#EF9F27)}
 .bname{display:flex;flex-direction:column;gap:1px;min-width:0}
 .bname b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bname i{font-style:normal;font-size:10px;color:var(--secondary-text-color);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

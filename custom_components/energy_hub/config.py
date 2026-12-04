@@ -219,6 +219,7 @@ UNIT_FIELDS: dict[Any, Any] = {
     # top of a pv_power meter that does not read it. False: left out of the total. Null: same as absent, so a client
     # can send back a unit it did not touch.
     vol.Optional(CONF_COUNT_IN_TOTAL): vol.Any(cv.boolean, None),
+    vol.Optional("system"): vol.Any(cv.string, None),
 }
 UNIT_SCHEMA = vol.All(vol.Schema(UNIT_FIELDS), _power_or_voltage_current)
 # Declared from the panel's Settings tab or the options flow: the entity list is validated elsewhere, so a unit
@@ -231,6 +232,15 @@ DECLARED_UNIT_SCHEMA = vol.Schema(
         vol.Optional("detected"): vol.Any(cv.boolean, None),
     }
 )
+
+# Cost fields shared by the installation and its per-system costs.
+COST_FIELDS: dict[Any, Any] = {
+    vol.Optional("cost"): vol.Coerce(float),
+    vol.Optional("subsidy", default=0): vol.Coerce(float),
+    vol.Optional("commissioned"): cv.date,
+    vol.Optional("inverter_replacement_cost", default=1400): vol.Coerce(float),
+    vol.Optional("inverter_lifetime_years", default=12): vol.Coerce(float),
+}
 
 # The installation the user declares (admin websocket command energy_hub/set_installation, options flow):
 # planes, strings and panels, each a list of the schemas above.
@@ -274,11 +284,9 @@ YAML_SCHEMA = vol.Schema(
         ),
         vol.Optional(CONF_INSTALLATION, default={}): vol.Schema(
             {
-                vol.Optional("cost"): vol.Coerce(float),
-                vol.Optional("subsidy", default=0): vol.Coerce(float),
-                vol.Optional("commissioned"): cv.date,
-                vol.Optional("inverter_replacement_cost", default=1400): vol.Coerce(float),
-                vol.Optional("inverter_lifetime_years", default=12): vol.Coerce(float),
+                **COST_FIELDS,
+                # Cost of each system (keyed by the source integration's name), summed into the payback.
+                vol.Optional("systems", default={}): {cv.slug: vol.Schema(COST_FIELDS)},
             }
         ),
         vol.Optional(CONF_NOTIFY): cv.string,
@@ -331,6 +339,19 @@ class UnitConfig:
     tilt: float | None = None
     azimuth: float | None = None
     count_in_total: bool | None = None
+    # The system (installation) the unit belongs to (None: not grouped, e.g. a template sensor with no source).
+    system: str | None = None
+
+
+@dataclass(slots=True)
+class SystemConfig:
+    """Cost of one system (installation) of the array, for a payback per system."""
+
+    cost: float | None = None
+    subsidy: float = 0.0
+    commissioned: date | None = None
+    inverter_replacement_cost: float = 1400.0
+    inverter_lifetime_years: float = 12.0
 
 
 @dataclass(slots=True)
@@ -362,6 +383,8 @@ class HubConfig:
     commissioned: date | None = None
     inverter_replacement_cost: float = 1400.0
     inverter_lifetime_years: float = 12.0
+    # Cost per system (keyed by the source integration's name): when present, the total payback uses their sum.
+    systems: dict[str, SystemConfig] = field(default_factory=dict)
     notify: str | None = None
 
     @property
@@ -486,5 +509,15 @@ def parse(raw: dict[str, Any] | None, options: dict[str, Any] | None = None) -> 
         commissioned=inst.get("commissioned"),
         inverter_replacement_cost=inst["inverter_replacement_cost"],
         inverter_lifetime_years=inst["inverter_lifetime_years"],
+        systems={
+            key: SystemConfig(
+                cost=s.get("cost"),
+                subsidy=s.get("subsidy", 0.0),
+                commissioned=s.get("commissioned"),
+                inverter_replacement_cost=s.get("inverter_replacement_cost", 1400.0),
+                inverter_lifetime_years=s.get("inverter_lifetime_years", 12.0),
+            )
+            for key, s in inst.get("systems", {}).items()
+        },
         notify=data.get(CONF_NOTIFY),
     )

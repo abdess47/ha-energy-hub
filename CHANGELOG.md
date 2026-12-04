@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.16.0 - 2026-12-04
+
+### Features
+- **Systems**: strings and panels are grouped by their source system (e.g. FusionSolarPlus and Indevolt), so two arrays stay apart in the Production tab; a system can be set by hand in YAML (`system:` on a string or panel).
+- **Cost per system**: the installation cost can be declared per system (`installation.systems:`), summed into the payback.
+
+### Fixes
+- **FusionSolarPlus**: the two MPPT inputs (`pv_1_input_*`, `pv_2_input_*`) and the optimizers (`optimizer_*_output_power`) are now detected as strings and panels; the grid import/export energies map to the plant's `imported_grid_energy` and `pv_feed_in_energy`.
+- **Two arrays added up**: a second solar integration's `pv_power` is no longer dropped when a first one already fills the role — the coordinator sums the two.
+
 ## 1.15.0 - 2026-12-03
 
 ### Features

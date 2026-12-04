@@ -276,6 +276,7 @@ def _unit_payload(unit) -> dict[str, Any]:
         "voltage": unit.voltage,
         "current": unit.current,
         "count_in_total": unit.count_in_total,
+        "system": unit.system,
     }
 
 
@@ -318,6 +319,15 @@ def settings_payload(
             "cost": cfg.cost,
             "subsidy": cfg.subsidy,
             "commissioned": cfg.commissioned.isoformat() if cfg.commissioned else None,
+            "systems": [
+                {
+                    "name": name,
+                    "cost": s.cost,
+                    "subsidy": s.subsidy,
+                    "commissioned": s.commissioned.isoformat() if s.commissioned else None,
+                }
+                for name, s in cfg.systems.items()
+            ],
         },
         "notify": notify or cfg.notify,
         "notify_auto": bool(notify) and not cfg.notify,
@@ -355,6 +365,8 @@ def settings_yaml(cfg, inst) -> str:
                     lines.append(f"      {attr}: {getattr(u, attr):g}")
             if u.count_in_total is not None:
                 lines.append(f"      count_in_total: {str(u.count_in_total).lower()}")
+            if u.system:
+                lines.append(f"      system: {u.system}")
     if inst.batteries:
         lines.append("  batteries:")
         for b in inst.batteries:
@@ -412,10 +424,20 @@ def settings_yaml(cfg, inst) -> str:
         lines.append(f'    offpeak: "{cfg.offpeak}"')
     if inst.roles.get("weather"):
         lines.append(f"  weather: {inst.roles['weather']}")
-    if cfg.cost:
-        lines += ["  installation:", f"    cost: {cfg.cost:g}", f"    subsidy: {cfg.subsidy:g}"]
-        if cfg.commissioned:
-            lines.append(f"    commissioned: {cfg.commissioned.isoformat()}")
+    if cfg.cost or cfg.systems:
+        lines.append("  installation:")
+        if cfg.cost:
+            lines += [f"    cost: {cfg.cost:g}", f"    subsidy: {cfg.subsidy:g}"]
+            if cfg.commissioned:
+                lines.append(f"    commissioned: {cfg.commissioned.isoformat()}")
+        if cfg.systems:
+            lines.append("    systems:")
+            for name, s in cfg.systems.items():
+                lines.append(f"      {name}:")
+                lines.append(f"        cost: {s.cost:g}")
+                lines.append(f"        subsidy: {s.subsidy:g}")
+                if s.commissioned:
+                    lines.append(f"        commissioned: {s.commissioned.isoformat()}")
     if cfg.notify:
         lines.append(f"  notify: {cfg.notify}")
     return "\n".join(lines) + "\n"

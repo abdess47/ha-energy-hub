@@ -96,6 +96,22 @@ energy_hub:
     commissioned: 2023-04-12   # date the panels were switched on
 ```
 
+With **two solar systems** (for example a Huawei FusionSolar and an Indevolt), give each one its own cost; they are summed into the payback:
+
+```yaml
+energy_hub:
+  installation:
+    systems:
+      FusionSolarPlus:
+        cost: 6000
+        subsidy: 0
+        commissioned: 2024-01-01
+      Indevolt:
+        cost: 3000
+        subsidy: 0
+        commissioned: 2024-01-01
+```
+
 ## Batteries
 
 Most hybrid inverters and solar batteries are detected with their battery. If yours is not, or if its **capacity** is unknown (the Suggestions box tells you), declare it:
@@ -130,6 +146,16 @@ If it has **its own meter and contract**, add `separate_meter: true` and its pri
 ## Strings and panels
 
 With micro-inverters or optimizers, Energy Hub usually finds each panel and draws its yield on a roof drawing. If a string or a panel is missing (template sensors, an unusual integration), add it in **Settings → Sources → Panels & strings → Add a line**, or in YAML with `strings:` / `panels:`.
+
+Strings and panels detected from **two integrations** are grouped by their **system** (the source integration's name) in the Production tab. To move one under another system, set `system:` on it:
+
+```yaml
+energy_hub:
+  panels:
+    - name: Roof panel
+      power: sensor.roof_panel_power
+      system: FusionSolarPlus
+```
 
 An input with nothing wired to it (an unused MPPT input) is hidden as long as it has never produced. To leave out an entity for good, click **Remove** next to it, or list it under `ignore:`.
 

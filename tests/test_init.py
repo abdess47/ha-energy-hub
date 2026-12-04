@@ -544,6 +544,7 @@ async def test_the_settings_payload_lists_the_declared_units(hass: HomeAssistant
         "voltage": None,
         "current": None,
         "count_in_total": None,
+        "system": None,
     }
     panel = settings["panels"][0]
     assert (panel["name"], panel["voltage"], panel["current"], panel["kwp"]) == (

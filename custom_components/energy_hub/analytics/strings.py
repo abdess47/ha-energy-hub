@@ -47,6 +47,8 @@ class DeclaredUnit:
     azimuth: float | None = None
     # None: counted as in 1.9.0, True: added on top of a pv_power meter, False: left out of the total.
     count_in_total: bool | None = None
+    # The system (installation) the unit belongs to, for grouping by system.
+    system: str | None = None
 
     @property
     def orientation(self) -> tuple[float, float]:
@@ -76,6 +78,7 @@ class UnitLoss:
     tilt: float | None = None
     azimuth: float | None = None
     count_in_total: bool | None = None
+    system: str | None = None
     production_kwh: float = 0.0
     expected_kwh: float | None = None
     performance: float | None = None
@@ -126,6 +129,7 @@ def declared_units(cfg: Any, inst: Any) -> list[DeclaredUnit]:
                     tilt=_num(_pick(cfg_unit, "tilt", getattr(source, "tilt", None))),
                     azimuth=_num(_pick(cfg_unit, "azimuth", getattr(source, "azimuth", None))),
                     count_in_total=_pick(cfg_unit, "count_in_total", getattr(source, "count_in_total", None)),
+                    system=_pick(cfg_unit, "system", getattr(source, "system", None)),
                 )
             )
     return units
@@ -273,6 +277,7 @@ def unit_losses(
             tilt=unit.tilt if unit.tilt is not None else DEFAULT_TILT,
             azimuth=unit.azimuth if unit.azimuth is not None else DEFAULT_AZIMUTH,
             count_in_total=unit.count_in_total,
+            system=unit.system,
             production_kwh=produced,
             expected_kwh=expected_today[unit.name] or None,
             performance=sum(r[1] for r in rows) / modelled if modelled > 0 else None,

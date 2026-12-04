@@ -649,15 +649,26 @@ export class EnergyHubPanel extends HTMLElement {
     const STR = d.strings || P.strings || [];
     if (STR.length) {
       const best = Math.max(...STR.map((s) => s.kwh || 0), 0.001);
-      const rows = STR
-        .map((s) => {
-          const lag = (s.lagging_days || 0) >= 3;
-          const rel = s.relative != null ? `${s.relative >= 1 ? '+' : '−'}${this._num(Math.abs(s.relative - 1) * 100, 0)} %` : '';
-          const orient = s.tilt != null && s.azimuth != null ? `${this._num(s.tilt, 0)}° / ${this._num(s.azimuth, 0)}°` : s.tilt != null ? `${this._num(s.tilt, 0)}°` : s.azimuth != null ? `${this._num(s.azimuth, 0)}°` : '';
-          const meta = [s.kwp != null ? `${this._num(s.kwp, 2)} kWp` : '', orient, rel, lag ? this._t('string_lagging', { n: this._num(s.lagging_days, 0) }) : '']
-            .filter(Boolean)
-            .join(' · ');
-          return `<div class="barrow srow"><span class="bname"><b>${ehEsc(s.name)}</b>${meta ? `<i class="t3">${ehEsc(meta)}</i>` : ''}</span><div class="meter"><div style="width:${((s.kwh || 0) / best) * 100}%;background:${lag ? '#EF9F27' : EH_AMBER}"></div></div><span class="sval" style="color:${lag ? EH_AMBER : 'var(--secondary-text-color)'}"><b>${this._kwh(s.kwh)}</b><i class="t3">${s.kw != null ? this._kw(s.kw) : ''}</i></span></div>`;
+      const row = (s) => {
+        const lag = (s.lagging_days || 0) >= 3;
+        const rel = s.relative != null ? `${s.relative >= 1 ? '+' : '−'}${this._num(Math.abs(s.relative - 1) * 100, 0)} %` : '';
+        const orient = s.tilt != null && s.azimuth != null ? `${this._num(s.tilt, 0)}° / ${this._num(s.azimuth, 0)}°` : s.tilt != null ? `${this._num(s.tilt, 0)}°` : s.azimuth != null ? `${this._num(s.azimuth, 0)}°` : '';
+        const meta = [s.kwp != null ? `${this._num(s.kwp, 2)} kWp` : '', orient, rel, lag ? this._t('string_lagging', { n: this._num(s.lagging_days, 0) }) : '']
+          .filter(Boolean)
+          .join(' · ');
+        return `<div class="barrow srow"><span class="bname"><b>${ehEsc(s.name)}</b>${meta ? `<i class="t3">${ehEsc(meta)}</i>` : ''}</span><div class="meter"><div style="width:${((s.kwh || 0) / best) * 100}%;background:${lag ? '#EF9F27' : EH_AMBER}"></div></div><span class="sval" style="color:${lag ? EH_AMBER : 'var(--secondary-text-color)'}"><b>${this._kwh(s.kwh)}</b><i class="t3">${s.kw != null ? this._kw(s.kw) : ''}</i></span></div>`;
+      };
+      // Strings grouped by system: one heading per source integration, so two arrays stay apart.
+      const bySystem = new Map();
+      STR.forEach((s) => {
+        const key = s.system || '';
+        if (!bySystem.has(key)) bySystem.set(key, []);
+        bySystem.get(key).push(s);
+      });
+      const rows = [...bySystem.entries()]
+        .map(([sys, items]) => {
+          const head = sys ? `<div class="syshead">${ehEsc(sys)}</div>` : '';
+          return head + items.map(row).join('');
         })
         .join('');
       o += this._box(this._t('strings'), this._kwh(STR.reduce((a, s) => a + (s.kwh || 0), 0)), rows);
